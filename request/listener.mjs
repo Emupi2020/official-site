@@ -1273,7 +1273,8 @@ function renderAccount() {
 }
 async function confirmSong(data){
  const status = await api(`/api/song-status?${new URLSearchParams({artist:data.artist,song:data.song})}`);
- if (!status.unknownAt && status.listed !== false) return true;
+ const blocked = status.blockedReason === 'no_audio';
+ if (!blocked && !status.unknownAt && status.listed !== false) return true;
  let description = t('歌唱記録がまだない曲です。このままリクエストしますか？');
  if (status.unknownAt) {
   const formatter = new Intl.DateTimeFormat(korean ? 'ko-KR' : 'ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1283,11 +1284,12 @@ async function confirmSong(data){
    : (korean ? `${formatter.format(at)} 기준으로 えむぴー가 이 곡을 아직 익히지 못했어요.` : `${formatter.format(at)}時点では、えむぴーがこの曲をまだ覚えていませんでした。`)
   ).join('\n') + '\n' + t('それでもリクエストしますか？');
  }
- $('unknown-description').textContent = description;
+ $('unknown-description').textContent = blocked ? t('この曲は音源がないため歌えません。') : description;
  const dialog = $('unknown-warning');
+ dialog.querySelector('[value=request]').hidden = blocked;
  dialog.returnValue = '';
  const confirmed = await new Promise(resolve => {
-  dialog.addEventListener('close', () => resolve(dialog.returnValue === 'request'), {once:true});
+  dialog.addEventListener('close', () => resolve(!blocked && dialog.returnValue === 'request'), {once:true});
   dialog.showModal();
  });
  if (confirmed && status.unknownAt) data.unknownAcknowledgedAt = status.unknownAt;

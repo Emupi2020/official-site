@@ -239,7 +239,7 @@ async function handle(req, env) {
   if (path === '/api/song-status' && req.method === 'GET') {
     const {state} = await read(env);
     const {songKey, ...status} = songStatus(state, url.searchParams.get('artist'), url.searchParams.get('song'));
-    const listed = !status.unknownAt && (hasRecentPerformance(state, songKey)
+    const listed = !status.blockedReason && !status.unknownAt && (hasRecentPerformance(state, songKey)
       || (state.repertoire || []).some(song => song.songKey === songKey)
       || Boolean(await env.DB.prepare('SELECT 1 FROM playable_repertoire WHERE song_key = ?').bind(songKey).first()));
     return json({...status, listed});

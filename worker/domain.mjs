@@ -18,6 +18,16 @@ export function songIdentity(artist, song, custom = []) {
   const item = [...catalog, ...custom].find(c => [c.artist, ...(c.artistAliases || [])].some(v => normalize(v) === a) && [c.song, ...(c.aliases || [])].some(v => normalize(v) === s));
   return item ? `${normalize(item.artist)}:${normalize(item.song)}` : `${a}:${s}`;
 }
+// DREAMING currently has no backing tracks available for the stream.
+const noAudioSongs = new Set([
+  'DREAMING', 'One More Dance', 'あの夜', '消えないで', 'SURVIVE', '愛してると言うほど',
+  'Perfect Storm', 'Perfect Storm (feat. TAEHYUN of TOMORROW X TOGETHER)',
+  'The Artist', '声', '声 (feat. JUNGWON of ENHYPEN)'
+].map(song => songIdentity('山下智久', song)));
+const noAudioMessage = 'この曲は音源がないため歌えません。';
+function checkSongRequestable(songKey) {
+  if (noAudioSongs.has(songKey)) throw new Problem(noAudioMessage, 409, 'no_audio');
+}
 const hour = 60 * 60 * 1000;
 const jstDay = now => new Date(now + 9 * hour).toISOString().slice(0, 10);
 const sessionCutoffDay = now => jstDay(now - 15 * hour);
@@ -75,7 +85,7 @@ export function unavailableReasons(record) {
 export function songStatus(state, artist, song) {
   const key = songIdentity(text(artist, 'アーティスト名'), text(song, '曲名'), state.suggestions);
   const record = state.unknown?.[key];
-  return { songKey: key, unknownAt: record?.at || null, reasons: unavailableReasons(record) };
+  return { songKey: key, ...(noAudioSongs.has(key) ? { blockedReason:'no_audio' } : {}), unknownAt: record?.at || null, reasons: unavailableReasons(record) };
 }
 export function hasRecentPerformance(state, songKey) {
   return (state.history || []).some(entry =>
@@ -201,6 +211,7 @@ export function submit(state, input, tokenHash, now = Date.now(), accountId = nu
   }
   if (state.entries.length >= 3000) throw new Problem('リクエストが上限に達しました。配信者にお知らせください。', 409);
   const songKey = songIdentity(artist, song, state.suggestions);
+  checkSongRequestable(songKey);
   const unknownAt = state.unknown?.[songKey]?.at;
   if (unknownAt && input.unknownAcknowledgedAt !== unknownAt) throw new Problem('この曲の「歌えない理由」の記録を確認してから、もう一度リクエストしてください。', 409);
   const deferReason = state.sung.includes(songKey) ? 'sung' : (state.held || []).includes(songKey) ? 'unknown' : null;
@@ -225,6 +236,7 @@ export function editSong(state, entry, input) {
   const artist = text(input.artist, 'アーティスト名'), song = text(input.song, '曲名');
   if (classifyArtist(artist) !== categoryOf(entry)) throw new Problem('同じカテゴリの曲を選んでください。');
   const songKey = songIdentity(artist, song, state.suggestions);
+  checkSongRequestable(songKey);
   const unknownAt = state.unknown?.[songKey]?.at;
   if (unknownAt && input.unknownAcknowledgedAt !== unknownAt) throw new Problem('この曲の「歌えない理由」の記録を確認してください。', 409);
   const sameSong = entry.songKey === songKey;
