@@ -876,3 +876,16 @@ dialog.listener-dialog .buttons .secondary { background: #f5f5f7; }
 .loading-text span { width: min(65%, 132px); height: 14px; border-radius: 4px; }
 .loading-text span + span { width: min(40%, 72px); height: 10px; }
 .loading-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.request-startup-skeleton { display: none; }
+html:not([data-carry-menu]) .request-page:has(> #entry-screen[hidden]):has(> #request-screen[hidden]) {
+  margin-block: 12px 20px;
+}
+html:not([data-carry-menu]) .request-page:has(> #entry-screen[hidden]):has(> #request-screen[hidden]) > .request-startup-skeleton {
+  display: block;
+}
+.request-startup-skeleton .startup-heading { margin: 0 0 var(--page-title-gap); }
+.request-startup-skeleton .startup-heading span { width: min(70%, 220px); height: 24px; }
+.request-startup-skeleton .startup-greeting span { width: min(45%, 135px); }
+.request-startup-skeleton .loading-art { width: 64px; height: 64px; margin-inline: auto; }
+.request-startup-skeleton .startup-status { width: 72px; height: 18px; border-radius: 999px; background: var(--soft); }
