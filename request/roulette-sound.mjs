@@ -1,25 +1,33 @@
 let audio;
-let samples;
+const samples = new Map();
 
 // Roll: Joseph Sardin, BigSoundBank #2400 (CC0). Hits: Virtuosity Drums (CC0).
-const sampleFiles = ['roulette-drum-roll.mp3', 'roulette-snare.m4a', 'roulette-cymbal.m4a'];
+function loadSample(file) {
+  if (!samples.has(file)) {
+    const sample = fetch(new URL(file, import.meta.url)).then(async response => {
+      if (!response.ok) throw new Error('Could not load roulette audio');
+      return audio.decodeAudioData(await response.arrayBuffer());
+    }).catch(() => {
+      samples.delete(file);
+      return null;
+    });
+    samples.set(file, sample);
+  }
+  return samples.get(file);
+}
 
-export async function prepareRouletteSound() {
+export function prepareRouletteSound() {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
   try {
     audio ||= new AudioContext();
-    const resume = audio.state === 'running' ? Promise.resolve() : audio.resume();
-    samples ||= Promise.all(sampleFiles.map(async file => {
-      const response = await fetch(new URL(file, import.meta.url));
-      if (!response.ok) throw new Error('Could not load roulette audio');
-      return audio.decodeAudioData(await response.arrayBuffer());
-    })).catch(() => {
-      samples = undefined;
-      return null;
-    });
-    const [, buffers] = await Promise.all([resume, samples]);
-    return buffers;
+    const ready = audio.state === 'running' ? Promise.resolve(true) : audio.resume().then(() => true, () => false);
+    const prepare = file => Promise.all([ready, loadSample(file)]).then(([running, buffer]) => running ? buffer : null);
+    return {
+      roll: prepare('roulette-drum-roll.mp3'),
+      snare: prepare('roulette-snare.m4a'),
+      crash: prepare('roulette-cymbal.m4a')
+    };
   } catch {
     // The draw still works when audio is unavailable.
   }
@@ -40,12 +48,12 @@ function hit(buffer, at, level, duration = buffer.duration) {
   return source;
 }
 
-export function startDrumRoll(buffers, duration) {
+export function startDrumRoll(buffer, duration) {
   const source = audio.createBufferSource();
   const gain = audio.createGain();
   const start = audio.currentTime + 0.015;
   const end = start + duration / 1000;
-  source.buffer = buffers[0];
+  source.buffer = buffer;
   source.loop = true;
   // Loop the sustained roll before the recorded release.
   source.loopStart = 0.5;
@@ -64,9 +72,9 @@ export function startDrumRoll(buffers, duration) {
 }
 
 export function playWinnerSound(sound, buffers) {
-  if (!audio || audio.state !== 'running' || !buffers || sound === 'off') return;
+  if (!audio || audio.state !== 'running' || sound === 'off') return;
   const at = audio.currentTime + 0.015;
-  const [, snare, crash] = buffers;
+  const {snare, crash} = buffers || {};
   if (sound === 'chime') {
     [659, 784, 1047].forEach((frequency, i) => {
       const tone = audio.createOscillator();
@@ -82,6 +90,6 @@ export function playWinnerSound(sound, buffers) {
     });
     return;
   }
-  if (sound === 'snare') hit(snare, at, 0.45);
-  hit(crash, at, sound === 'crash' ? 0.64 : 0.58, 1.05);
+  if (sound === 'snare' && snare) hit(snare, at, 0.45);
+  if (crash) hit(crash, at, sound === 'crash' ? 0.64 : 0.58, 1.05);
 }

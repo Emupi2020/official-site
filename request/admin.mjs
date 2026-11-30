@@ -2,7 +2,7 @@ import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { categoryOf } from './categories.mjs';
 import { api, $, message, safeGet, safeSet } from './common.mjs?admin=request-exceptions';
 import { setWheel, spin, settle } from './wheel.mjs?spin=natural-stop';
-import { prepareRouletteSound, startDrumRoll, playWinnerSound } from './roulette-sound.mjs?audio=stronger-cymbal';
+import { prepareRouletteSound, startDrumRoll, playWinnerSound } from './roulette-sound.mjs?audio=independent-samples';
 const categoryTabs = [...$('roulette-categories').querySelectorAll('button')];
 const defaultCategory = 'yamapi';
 const adminMenuToggle = $('admin-menu-toggle');
@@ -81,19 +81,25 @@ function prepareSpinAudio() {
   if (winnerSound.value !== 'off') return prepareRouletteSound();
 }
 async function spinWithAudio(song, songs, audioReady) {
-  const duration = spinTime();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reducedMotion ? 900 : spinTime();
   const start = performance.now();
-  let buffers, stopRoll;
+  const buffers = {};
+  let stopRoll;
   let spinning = true;
-  void audioReady?.then(loaded => {
-    buffers = loaded;
+  void audioReady?.snare.then(buffer => { buffers.snare = buffer; });
+  void audioReady?.crash.then(buffer => { buffers.crash = buffer; });
+  void audioReady?.roll.then(loaded => {
     const remaining = duration - (performance.now() - start);
-    if (spinning && loaded && remaining > 100 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (spinning && loaded && remaining > 100) {
       stopRoll = startDrumRoll(loaded, remaining);
     }
   });
   try {
-    await spin(song, songs, duration);
+    await Promise.all([
+      spin(song, songs, duration),
+      reducedMotion && audioReady && new Promise(resolve => setTimeout(resolve, duration))
+    ]);
     return buffers;
   } finally {
     spinning = false;
