@@ -651,59 +651,10 @@ body:has(.request-page) { background: #f2f2f7; }
 .request-row-menu button:hover, .request-row-menu button:focus-visible { background: var(--soft); }
 .request-row-menu button.danger { color: var(--danger); }
 
-.admin-header-tools { display: flex; align-items: center; gap: 8px; }
-.admin-header-menu { position: relative; }
-.admin-header-menu > summary {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 8px;
-  list-style: none;
-  color: var(--text);
-}
-.admin-header-menu > summary::-webkit-details-marker { display: none; }
-.admin-header-menu[open] > summary { background: var(--soft); }
-.admin-menu-panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 10;
-  width: min(400px, calc(100vw - 48px));
-  max-height: calc(100dvh - 72px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 4px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  color: var(--text);
-  box-shadow: 0 8px 24px #0002;
-}
-.admin-menu-panel > * + * { border-top: 1px solid var(--border); }
-.admin-menu-panel > a,
-.admin-menu-panel > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 48px;
-  padding: 0 4px;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  list-style: none;
-}
-.admin-menu-panel > #logout { color: var(--danger); }
 .admin-subpage { max-width: 600px; }
 #admin-user-search { margin-block: 16px; }
 #admin-user-search > button { margin-block-start: 12px; }
 #admin-user-results li { grid-template-columns: minmax(0, 1fr) auto; }
-.admin-menu-panel .entry { overflow-wrap: anywhere; }
-.admin-menu-panel .entry button { flex: 0 0 auto; }
 
 [data-status-tag] {
   display: inline-block;
@@ -866,12 +817,14 @@ dialog.listener-dialog .buttons .secondary { background: #f5f5f7; }
 }
 
 /* Full-width feedback for navigable list rows. */
-.listener-layout :is(.slot-overview-row, .request-menu-link, .playable-browse button) {
+.request-menu .request-menu-link,
+.listener-layout :is(.slot-overview-row, .playable-browse button) {
   position: relative;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
 }
-.listener-layout :is(.slot-overview-open, .request-menu-link, .playable-browse button):hover {
+.request-menu .request-menu-link:hover,
+.listener-layout :is(.slot-overview-open, .playable-browse button):hover {
   filter: none;
   text-decoration: none;
 }
@@ -891,7 +844,8 @@ dialog.listener-dialog .buttons .secondary { background: #f5f5f7; }
 .listener-layout .song-detail-row { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; }
 .listener-layout .song-detail-trigger:hover { filter: none; }
 .listener-layout :is(.slot-overview-row, .song-detail-row)[data-row-pressed]::after,
-.listener-layout :is(.request-menu-link, .playable-browse button)[data-row-pressed]::before {
+.request-menu .request-menu-link[data-row-pressed]::before,
+.listener-layout .playable-browse button[data-row-pressed]::before {
   --pressed-color: color-mix(in srgb, var(--text) 3%, transparent);
   content: '';
   position: absolute;

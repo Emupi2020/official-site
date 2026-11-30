@@ -71,7 +71,7 @@ body.listener-layout {
 .request-rules ul { margin: 0; padding-inline-start: 1.3em; }
 .request-rules ul + h3 { margin-top: 16px; }
 .request-rules li + li { margin-top: 6px; }
-.listener-nav {
+:is(.listener-nav, .admin-nav) {
   padding-inline: 0;
   border-bottom-color: var(--border);
 }
@@ -85,14 +85,14 @@ body.listener-layout {
 .listener-nav :is(#request-home, .nav-icon-container):hover { text-decoration: none; }
 .listener-nav #user-menu-toggle,
 .listener-nav #user-menu-toggle[hidden] + #request-menu-toggle { margin-left: auto; }
-.listener-nav .menu-toggle,
-.listener-nav #request-menu-close {
+.global-nav .menu-toggle,
+.global-nav #request-menu-close {
   padding: 0;
   min-height: 44px;
   border-radius: 0;
   background: none;
 }
-.listener-nav #request-menu-close {
+.global-nav #request-menu-close {
   position: absolute;
   inset: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) auto auto;
   z-index: 2;
@@ -309,3 +309,19 @@ html:has(.listener-layout #menu-page[hidden]):has(.listener-layout #entry-form:n
   height: 17px;
   color: var(--muted);
 }
+
+body.admin-layout {
+  --nav-bg: rgba(251, 251, 253, .8);
+  --nav-text: #1d1d1f;
+  --card-border: var(--border);
+  padding-top: calc(var(--header-height) + env(safe-area-inset-top) + 1px);
+}
+.admin-nav .admin-home {
+  display: flex;
+  align-items: center;
+  min-height: var(--header-height);
+  padding-inline: 4px;
+  font-weight: 600;
+}
+#admin-menu-toggle { margin-inline-start: auto; }
+#admin-menu #logout { color: var(--danger); }

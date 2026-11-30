@@ -1,26 +1,17 @@
+import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { categoryOf } from './categories.mjs';
 import { api, $, message, safeGet, safeSet } from './common.mjs?admin=request-exceptions';
 import { setWheel, spin, settle } from './wheel.mjs?spin=natural-stop';
 import { prepareRouletteSound, startDrumRoll, playWinnerSound } from './roulette-sound.mjs?audio=stronger-cymbal';
 const categoryTabs = [...$('roulette-categories').querySelectorAll('button')];
 const defaultCategory = 'yamapi';
-const adminMenu = $('admin-menu');
+const adminMenuToggle = $('admin-menu-toggle');
 const adminView = new URLSearchParams(location.search).get('view');
 const adminSubpage = new Map([['users', 'admin-users'], ['reports', 'admin-bug-reports'], ['suggestions', 'admin-suggestions'], ['challenges', 'admin-challenges']]).get(adminView);
 if (adminSubpage) {
   $('admin-overview').hidden = true;
   $(adminSubpage).hidden = false;
   document.title = $(adminSubpage).querySelector('h1').textContent + ' | リクエスト管理';
-}
-if (adminMenu) {
-  document.addEventListener('click', event => {
-    if (adminMenu.open && !adminMenu.contains(event.target)) adminMenu.open = false;
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !adminMenu.open) return;
-    adminMenu.open = false;
-    adminMenu.querySelector('summary').focus();
-  });
 }
 const adminUserForm = $('admin-user-search');
 const adminUserMore = $('admin-user-more');
@@ -368,7 +359,7 @@ async function refresh(animate = false, manual = false, audioReady) {
     if (version !== refreshVersion) return;
     const firstLoad = $('dashboard').hidden;
     $('login').hidden=true;$('dashboard').hidden=false;
-    if (adminMenu) adminMenu.hidden = false;
+    adminMenuToggle.hidden = false;
     if (firstLoad) document.dispatchEvent(new Event('admin-ready'));
     const current = next.entries.find(entry => entry.id === next.current);
     const animatedWinner = animate && current?.status === 'selected';
@@ -388,7 +379,7 @@ async function refresh(animate = false, manual = false, audioReady) {
     state = next;
     render();
     if (animatedWinner && !$('result').hidden) playWinnerSound(winnerSound.value, buffers);
-  }catch(error){if(version!==refreshVersion)return;if(error.status===401){$('login').hidden=false;$('dashboard').hidden=true;if(adminMenu){adminMenu.open=false;adminMenu.hidden=true;}$('roulette-screen').close();state=null;}else throw error;}
+  }catch(error){if(version!==refreshVersion)return;if(error.status===401){$('login').hidden=false;$('dashboard').hidden=true;closeMenu();adminMenuToggle.hidden=true;$('roulette-screen').close();state=null;}else throw error;}
 }
 $('login-form').onsubmit=async event=>{
   event.preventDefault();$('login-submit').disabled=true;message('');
@@ -472,7 +463,7 @@ $('challenge').onclick = recordWinnerChallenge;
 $('result-challenge').onclick = recordWinnerChallenge;
 $('result-defer').onclick = () => resolveWinner('defer', { id:state.current, selected:true });
 $('undo').onclick=()=>action('undo');
-$('next-session').onclick=()=>{if(confirm('次の配信を開始しますか？歌唱履歴を区切り、持ち越したリクエストを抽選に戻します。\n\n配信は毎日15:00（日本時間）に自動で切り替わります。')){adminMenu.open=false;action('session');}};
+$('next-session').onclick=()=>{if(confirm('次の配信を開始しますか？歌唱履歴を区切り、持ち越したリクエストを抽選に戻します。\n\n配信は毎日15:00（日本時間）に自動で切り替わります。')){closeMenu();action('session');}};
 $('logout').onclick=async()=>{await fetch('/auth/logout',{method:'POST'});location.reload();};
 try{await refresh();}catch(error){message(error.message,true);}
 setInterval(()=>{if(!document.hidden&&!busy&&!rowActions.matches(':popover-open'))refresh().catch(error=>message(error.message,true));},10000);

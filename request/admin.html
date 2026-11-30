@@ -1,23 +1,25 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>リクエスト管理 | Emupi</title><link rel="stylesheet" href="/style.css?admin=challenge-songs"><link rel="stylesheet" href="/bug-reports.css"><link rel="stylesheet" href="/roulette-tabs.css?spin=preview"><script src="/config.js"></script><script type="module" src="/admin.mjs?v=challenge-songs"></script><script type="module" src="/bug-reports.mjs?v=admin-page"></script><link rel="icon" href="/favicon.svg"></head><body>
-<header>
-  <a class="brand" href="https://emupi2020.github.io/official-site/">Emupi</a>
-  <div class="admin-header-tools">
-    <span class="small muted">管理者専用</span>
-    <details id="admin-menu" class="admin-header-menu" hidden>
-      <summary aria-label="管理メニュー">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </summary>
-      <nav class="admin-menu-panel" aria-label="管理メニュー">
-<a href="/admin">リクエスト管理トップ</a>
-<a href="/admin?view=users">ユーザー管理</a>
-<a href="/admin?view=reports">バグ報告</a>
-<a href="/admin?view=suggestions">入力候補</a>
-<a href="/admin?view=challenges">チャレンジ中の曲</a>
-<button id="next-session" type="button">次の配信を開始</button>
-<button id="logout" type="button">ログアウト</button>
-      </nav>
-    </details>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>リクエスト管理 | Emupi</title><link rel="stylesheet" href="/style.css?admin=shared-menu"><link rel="stylesheet" href="/site-frame.css"><link rel="stylesheet" href="/site-menu.css?layout=shared-admin"><link rel="stylesheet" href="/bug-reports.css"><link rel="stylesheet" href="/roulette-tabs.css?spin=preview"><script src="/config.js"></script><script type="module" src="/admin.mjs?v=shared-menu"></script><script type="module" src="/bug-reports.mjs?v=admin-page"></script><link rel="icon" href="/favicon.svg"></head><body class="admin-layout">
+<header class="global-nav admin-nav">
+  <div class="nav-content">
+    <a class="admin-home" href="/admin">リクエスト管理</a>
+    <button id="admin-menu-toggle" class="nav-icon-container menu-toggle" type="button" aria-label="管理メニューを開く" aria-controls="admin-menu" aria-expanded="false" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
   </div>
+  <button id="request-menu-close" class="nav-icon-container" type="button" aria-label="メニューを閉じる" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+  <nav id="admin-menu" class="request-menu" aria-label="管理メニュー" inert>
+    <div class="request-menu-content">
+<a class="request-menu-link" href="/admin">リクエスト管理トップ</a>
+<a class="request-menu-link" href="/admin?view=users">ユーザー管理</a>
+<a class="request-menu-link" href="/admin?view=reports">バグ報告</a>
+<a class="request-menu-link" href="/admin?view=suggestions">入力候補</a>
+<a class="request-menu-link" href="/admin?view=challenges">チャレンジ中の曲</a>
+<button class="request-menu-link" id="next-session" type="button">次の配信を開始</button>
+<button class="request-menu-link" id="logout" type="button">ログアウト</button>
+    </div>
+  </nav>
 </header>
 <main class="admin-main"><div id="message" class="message" role="status" hidden></div>
 <section id="login" class="card" hidden><h2>配信者ログイン</h2><form id="login-form"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256"><button id="login-submit" class="primary" type="submit">ログイン</button></form></section>
