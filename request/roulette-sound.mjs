@@ -17,6 +17,14 @@ function loadSample(file) {
 }
 
 export function prepareRouletteSound() {
+  // Safari treats Web Audio effects as ambient unless the page requests playback audio.
+  try {
+    if (navigator.audioSession?.type !== undefined && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch {
+    // Keep standard audio available if the browser rejects the session type.
+  }
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
   try {

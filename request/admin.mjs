@@ -2,7 +2,7 @@ import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { categoryOf } from './categories.mjs';
 import { api, $, message, safeGet, safeSet } from './common.mjs?admin=request-exceptions';
 import { setWheel, spin, settle } from './wheel.mjs?spin=natural-stop';
-import { prepareRouletteSound, startDrumRoll, playWinnerSound } from './roulette-sound.mjs?audio=independent-samples';
+import { prepareRouletteSound, startDrumRoll, playWinnerSound } from './roulette-sound.mjs?audio=silent-mode-playback';
 const categoryTabs = [...$('roulette-categories').querySelectorAll('button')];
 const defaultCategory = 'yamapi';
 const adminMenuToggle = $('admin-menu-toggle');
