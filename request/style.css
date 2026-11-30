@@ -782,6 +782,13 @@ dialog.listener-dialog .buttons .secondary { background: #f5f5f7; }
   stroke-width: 1.6;
   stroke-linejoin: round;
 }
+.favorite-star svg { overflow: visible; }
+.favorite-star .favorite-rays {
+  opacity: 0;
+  stroke: #e6a000;
+  stroke-linecap: round;
+  transform-origin: 12px 12px;
+}
 .favorite-star[aria-pressed="true"] { color: #a86b00; }
 .favorite-star[aria-pressed="true"] svg { fill: currentColor; }
 .menu-page-heading .artist-favorite {

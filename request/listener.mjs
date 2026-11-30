@@ -748,7 +748,7 @@ function favoriteButton(key, name, withLabel = false) {
  button.className = 'favorite-star';
  button.dataset.favoriteKey = key;
  button.setAttribute('aria-label', korean ? name + ' 즐겨찾기' : name + 'のお気に入り');
- button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z"/></svg>';
+ button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z"/><path class="favorite-rays" d="M12 0v-3 M21 3l2-2 M24 12h3 M21 21l2 2 M12 24v3 M3 21l-2 2 M0 12h-3 M3 3L1 1"/></svg>';
  const initial = favoritesForListener();
  if (withLabel) {
   const label = document.createElement('span');
@@ -780,6 +780,23 @@ function favoriteButton(key, name, withLabel = false) {
    const firstFavorite = saved && current.keys.size === 0;
    if (saved) current.keys.add(key);
    else current.keys.delete(key);
+   if (saved && favoritesForListener() === current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const star = button.querySelector('svg');
+    if (star.animate) {
+     button.setAttribute('aria-pressed', 'true');
+     star.animate([
+      {transform:'scale(.75)'},
+      {transform:'scale(1.25)', filter:'drop-shadow(0 0 4px #ffb900)', offset:.38},
+      {transform:'scale(1)', filter:'none'}
+     ], {duration:380, easing:'ease-out'});
+     const burst = star.querySelector('.favorite-rays').animate([
+      {opacity:0, transform:'scale(.55)'},
+      {opacity:1, transform:'scale(.85)', offset:.27},
+      {opacity:0, transform:'scale(1.35)'}
+     ], {duration:470, easing:'ease-out'});
+     if (firstFavorite) await burst.finished.catch(() => {});
+    }
+   }
    if (firstFavorite && favoritesForListener() === current) {
     if (withLabel && songDetails.open) songDetails.close();
     const menuVisible = !$('user-menu-toggle').hidden;
