@@ -300,6 +300,7 @@ const entryView = (mode, fromWelcome = false) => ({requestScreen:false, entryMod
 function showRequestScreen(open, focus = false) {
  $('entry-screen').hidden = open;
  $('request-screen').hidden = !open;
+ $('request-screen').inert = false;
  for (const {button} of menuPages) if (button.hasAttribute('data-login-required')) button.hidden = !open;
  $('request-logout').hidden = !open;
  $('user-menu-toggle').hidden = !open;

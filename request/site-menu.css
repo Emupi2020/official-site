@@ -191,20 +191,20 @@ html[data-carry-menu] #request-menu-close[hidden] { display: grid !important; po
 .request-menu .request-menu-link > span { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); }
 .request-menu .request-menu-link > span:empty { display: none; }
 
-html:has(.listener-layout #request-screen[hidden]):has(.listener-layout #menu-page[hidden]),
-.listener-layout:has(#request-screen[hidden]):has(#menu-page[hidden]) {
+html:has(.listener-layout #request-screen[hidden]:not([inert])):has(.listener-layout #menu-page[hidden]),
+.listener-layout:has(#request-screen[hidden]:not([inert])):has(#menu-page[hidden]) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-.listener-layout:has(#request-screen[hidden]):has(#menu-page[hidden]) {
+.listener-layout:has(#request-screen[hidden]:not([inert])):has(#menu-page[hidden]) {
   height: var(--login-viewport-height, 100dvh);
   min-height: 0;
 }
-.listener-layout:has(#request-screen[hidden]):has(#menu-page[hidden]) .listener-content {
+.listener-layout:has(#request-screen[hidden]:not([inert])):has(#menu-page[hidden]) .listener-content {
   overflow: auto;
   overscroll-behavior: contain;
 }
-.listener-layout:has(#request-screen[hidden]) .request-page {
+.listener-layout:has(#request-screen[hidden]:not([inert])) .request-page {
   flex-shrink: 0;
   margin: 0 auto;
   padding-block: 16px;
