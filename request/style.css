@@ -866,3 +866,13 @@ dialog.listener-dialog .buttons .secondary { background: #f5f5f7; }
 }
 
 #playable-artists:not([hidden]) + #playable-track-list:not([hidden]) { margin-block-start: 8px; }
+
+.song-history .song-loading-row { align-items: center; min-height: 63px; }
+.song-history .artist-loading-row { grid-template-columns: 1fr; min-height: 52px; }
+.artist-loading-row :is(.loading-art, .loading-text span + span) { display: none; }
+.loading-art, .loading-text span { display: block; background: var(--soft); }
+.loading-art { width: 42px; height: 42px; border-radius: 7px; }
+.loading-text { display: grid; gap: 7px; }
+.loading-text span { width: min(65%, 132px); height: 14px; border-radius: 4px; }
+.loading-text span + span { width: min(40%, 72px); height: 10px; }
+.loading-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

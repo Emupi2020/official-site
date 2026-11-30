@@ -635,17 +635,31 @@ function historyRow(list, song, artist, status, timestamp, category = classifyAr
  }
  list.append(row);
 }
+function appendLoadingRows(list, {artists = false, count = 3} = {}) {
+ const template = $('list-loading-row');
+ for (let index = 0; index < count; index++) {
+  const row = template.content.firstElementChild.cloneNode(true);
+  row.classList.toggle('artist-loading-row', artists);
+  list.append(row);
+ }
+}
 let challengeReadVersion = 0;
 async function refreshChallengeSongs() {
  const version = ++challengeReadVersion;
  const list = $('challenge-list');
  const status = $('challenge-status');
  list.replaceChildren();
+ appendLoadingRows(list);
+ list.setAttribute('aria-busy', 'true');
+ status.classList.add('loading-announcement');
  status.hidden = false;
  status.textContent = t('読み込み中…');
  try {
   const {songs} = await api('/api/challenge-songs');
   if (version !== challengeReadVersion) return;
+  list.replaceChildren();
+  list.removeAttribute('aria-busy');
+  status.classList.remove('loading-announcement');
   songs.sort((a, b) => songOrdering.compare(a.artist, b.artist) || songOrdering.compare(a.song, b.song));
   for (const {artist, song} of songs) historyRow(list, song, artist);
   updateFavoriteButtons(favoritesForListener());
@@ -653,6 +667,9 @@ async function refreshChallengeSongs() {
   status.textContent = t('チャレンジ中の曲はまだありません。');
  } catch (error) {
   if (version !== challengeReadVersion) return;
+  list.replaceChildren();
+  list.removeAttribute('aria-busy');
+  status.classList.remove('loading-announcement');
   status.hidden = false;
   status.textContent = listenerError(error);
  }
@@ -991,11 +1008,15 @@ function renderHistory(myRequests){
  $('my-history-count').textContent = myRequests.length ? `${myRequests.length}${korean ? '건' : '件'}${current?.next ? (korean ? ' 이상' : '以上') : ''}` : '';
  $('my-history-feedback').textContent = current?.loading ? t('履歴を読み込み中…') : current?.error || '';
  $('my-history-feedback').hidden = !$('my-history-feedback').textContent;
+ $('my-history-feedback').classList.toggle('loading-announcement', Boolean(current?.loading));
  $('my-history-more').hidden = !current?.next && !current?.error;
  $('my-history-more').disabled = Boolean(current?.loading);
  $('my-history-more').textContent = current?.error ? t('再読み込み') : t('もっと見る');
- $('my-history-list').replaceChildren();
- for(const entry of [...myRequests].reverse())historyRow($('my-history-list'),entry.song,entry.artist,`${t(categoryLabel(entry.category))} · ${entry.round>state.round?t('次の抽選枠への予約'):entry.round===state.round?t('今の抽選枠'):t('過去のリクエスト')}${entry.status!=='done'&&entry.playedThisSession? ' · ' + t('同じ曲はこの配信で歌唱済み') : ''}`,entry.createdAt, entry.category, requestStatusKey(entry, entry.round > state.round));
+ const list = $('my-history-list');
+ list.replaceChildren();
+ list.setAttribute('aria-busy', String(Boolean(current?.loading)));
+ for(const entry of [...myRequests].reverse())historyRow(list,entry.song,entry.artist,`${t(categoryLabel(entry.category))} · ${entry.round>state.round?t('次の抽選枠への予約'):entry.round===state.round?t('今の抽選枠'):t('過去のリクエスト')}${entry.status!=='done'&&entry.playedThisSession? ' · ' + t('同じ曲はこの配信で歌唱済み') : ''}`,entry.createdAt, entry.category, requestStatusKey(entry, entry.round > state.round));
+ if (current?.loading) appendLoadingRows(list, {count:myRequests.length ? 2 : 3});
 }
 function renderPlayed(played) {
  $('played-total').textContent = totalTracks(played.length);
@@ -1089,6 +1110,13 @@ function renderPlayableResults() {
  const artists = $('playable-artists');
  const tracks = $('playable-track-list');
  const artistList = view === 'artists' && !artist;
+ const skeleton = $('playable-loading');
+ const loading = playableLoading && !playableSongs && Boolean(browsing || query);
+ skeleton.hidden = !loading;
+ skeleton.replaceChildren();
+ if (loading) appendLoadingRows(skeleton, {artists:artistList});
+ $('playable-results').setAttribute('aria-busy', String(loading));
+ $('playable-feedback').classList.toggle('loading-announcement', loading);
  const songs = (playableSongs || []).filter(song => (!category || song.category === category) && (!artist || normalize(song.artist) === normalize(artist)));
  const matchedArtists = new Map();
  const matchedTracks = [];
@@ -1138,18 +1166,19 @@ async function refreshPlayable() {
  if (!playableSongs) {
   feedback.textContent = t('読み込み中…');
   feedback.hidden = false;
+  renderPlayableResults();
  }
  try {
   const {songs} = await api('/api/repertoire');
   songs.sort((a,b) => songOrdering.compare(a.artist,b.artist) || songOrdering.compare(a.song,b.song));
   playableSongs = songs;
-  if (!playable.hidden) renderPlayableResults();
   feedback.hidden = true;
  } catch (error) {
   feedback.textContent = listenerError(error);
   feedback.hidden = false;
  } finally {
   playableLoading = false;
+  renderPlayableResults();
  }
 }
 const playedHistory = $('played-history');
