@@ -635,13 +635,17 @@ function historyRow(list, song, artist, status, timestamp, category = classifyAr
   row.append(favoriteButton(favoriteSongKey(artist, song), song));
  }
  list.append(row);
+ return row;
 }
-function appendLoadingRows(list, {artists = false, count = 3} = {}) {
- const template = $('list-loading-row');
+function appendLoadingRows(list, count = 3) {
+ const history = list.id === 'my-history-list';
  for (let index = 0; index < count; index++) {
-  const row = template.content.firstElementChild.cloneNode(true);
-  row.classList.toggle('artist-loading-row', artists);
-  list.append(row);
+  const row = historyRow(list, '────────', '山下智久',
+   history ? t('山Pの歌まね') + ' · ' + t('過去のリクエスト') : '',
+   history ? 0 : undefined, 'yamapi', history ? 'done' : undefined);
+  row.classList.add('song-loading-row');
+  row.inert = true;
+  row.setAttribute('aria-hidden', 'true');
  }
 }
 let challengeReadVersion = 0;
@@ -1017,7 +1021,7 @@ function renderHistory(myRequests){
  list.replaceChildren();
  list.setAttribute('aria-busy', String(Boolean(current?.loading)));
  for(const entry of [...myRequests].reverse())historyRow(list,entry.song,entry.artist,`${t(categoryLabel(entry.category))} · ${entry.round>state.round?t('次の抽選枠への予約'):entry.round===state.round?t('今の抽選枠'):t('過去のリクエスト')}${entry.status!=='done'&&entry.playedThisSession? ' · ' + t('同じ曲はこの配信で歌唱済み') : ''}`,entry.createdAt, entry.category, requestStatusKey(entry, entry.round > state.round));
- if (current?.loading) appendLoadingRows(list, {count:myRequests.length ? 2 : 3});
+ if (current?.loading) appendLoadingRows(list, myRequests.length ? 2 : 3);
 }
 function renderPlayed(played) {
  $('played-total').textContent = totalTracks(played.length);
@@ -1111,11 +1115,7 @@ function renderPlayableResults() {
  const artists = $('playable-artists');
  const tracks = $('playable-track-list');
  const artistList = view === 'artists' && !artist;
- const skeleton = $('playable-loading');
  const loading = playableLoading && !playableSongs && Boolean(browsing || query);
- skeleton.hidden = !loading;
- skeleton.replaceChildren();
- if (loading) appendLoadingRows(skeleton, {artists:artistList});
  $('playable-results').setAttribute('aria-busy', String(loading));
  $('playable-feedback').classList.toggle('loading-announcement', loading);
  const songs = (playableSongs || []).filter(song => (!category || song.category === category) && (!artist || normalize(song.artist) === normalize(artist)));
@@ -1131,7 +1131,8 @@ function renderPlayableResults() {
   }
  }
  const total = $('playable-total');
- total.hidden = !playableSongs;
+ total.hidden = !playableSongs && !loading;
+ total.classList.toggle('loading-total', loading);
  const counts = [];
  if (matchedArtists.size || artistList) counts.push(`${matchedArtists.size}${korean ? '팀' : '組'}`);
  if (matchedTracks.length || !counts.length) counts.push(`${matchedTracks.length}${korean ? '곡' : '曲'}`);
@@ -1141,6 +1142,20 @@ function renderPlayableResults() {
  tracks.hidden = matchedTracks.length === 0;
  artists.replaceChildren();
  tracks.replaceChildren();
+ if (loading && artistList) {
+  artists.hidden = false;
+  for (let index = 0; index < 3; index++) {
+   const row = document.createElement('button');
+   row.type = 'button';
+   row.className = 'artist-loading-row';
+   row.inert = true;
+   row.setAttribute('aria-hidden', 'true');
+   artists.append(row);
+  }
+ } else if (loading) {
+  tracks.hidden = false;
+  appendLoadingRows(tracks);
+ }
  const empty = $('playable-empty');
  empty.hidden = !playableSongs || matchedArtists.size > 0 || matchedTracks.length > 0;
  empty.textContent = query ? t('該当する結果がありません。') : artist

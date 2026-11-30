@@ -867,14 +867,29 @@ dialog.listener-dialog .buttons .secondary { background: #f5f5f7; }
 
 #playable-artists:not([hidden]) + #playable-track-list:not([hidden]) { margin-block-start: 8px; }
 
-.song-history .song-loading-row { align-items: center; min-height: 63px; }
-.song-history .artist-loading-row { grid-template-columns: 1fr; min-height: 52px; }
-.artist-loading-row :is(.loading-art, .loading-text span + span) { display: none; }
-.loading-art, .loading-text span { display: block; background: var(--soft); }
-.loading-art { width: 42px; height: 42px; border-radius: 7px; }
-.loading-text { display: grid; gap: 7px; }
-.loading-text span { width: min(65%, 132px); height: 14px; border-radius: 4px; }
-.loading-text span + span { width: min(40%, 72px); height: 10px; }
+.song-loading-row > *, .artist-loading-row::after, .loading-total { visibility: hidden; }
+.loading-total { position: relative; }
+.song-loading-row :is(.song-identity-title, .song-identity-artist, time, .history-state, .history-tag) { position: relative; }
+.song-loading-row :is(.song-identity-title, .song-identity-artist, time, .history-state, .history-tag)::after,
+.song-history .song-loading-row::after, .artist-loading-row::before, .loading-total::after {
+  content: '';
+  visibility: visible;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 4px;
+  background: var(--soft);
+  pointer-events: none;
+}
+.song-loading-row .song-identity-title::after { width: 100%; height: .85em; }
+.song-loading-row .song-identity-artist::after,
+.song-loading-row :is(time, .history-state)::after { width: 100%; height: .75em; }
+.song-loading-row .history-state::after { width: min(100%, 10em); }
+.song-loading-row .history-tag::after { width: 100%; height: 100%; border-radius: inherit; }
+.song-history .song-loading-row::after { inset-inline-start: 2.94px; top: 14.36px; width: 36.12px; height: 35.28px; transform: none; }
+.artist-loading-row::before { inset-inline-start: 4px; width: 7em; height: .8em; }
+.loading-total::after { width: 100%; height: .75em; }
 .loading-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 html:not([data-carry-menu]) .request-page:has(> #entry-screen[hidden]):has(> #request-screen[hidden][inert]) {
