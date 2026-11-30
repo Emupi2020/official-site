@@ -2,7 +2,7 @@ import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=
 import { closeMenu } from './site-menu.mjs?layout=keep-menu';
 import { classifyArtist, categoryLabel } from './categories.mjs';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
-import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=repertoire-request-link';
+import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=challenge-songs';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
@@ -518,7 +518,7 @@ function showMenuPage(id, focus = false) {
  $('favorite-feedback').hidden = true;
  menuPage.querySelector('.artist-favorite')?.remove();
  if (panel.id === 'playable-songs') showPlayableCategory(window.history.state);
- if (panel.id === 'playable-songs' || panel.id === 'played-history') loadFavorites();
+ if (['playable-songs', 'played-history', 'challenge-songs'].includes(panel.id)) loadFavorites();
  if (panel === nameSettings && activeMenuPage !== previous) {
   newName.value = lookupName();
   namePasscode.value = '';
@@ -532,6 +532,7 @@ function showMenuPage(id, focus = false) {
  if (panel.id === 'my-history') return loadArchivedHistory();
  if (panel.id === 'favorites') return openFavorites();
  if (panel.id === 'played-history') return refreshPlayed();
+ if (panel.id === 'challenge-songs') return refreshChallengeSongs();
  if (panel.id === 'playable-songs' && previous !== activeMenuPage) return refreshPlayable();
 }
 for (const {button,panel} of menuPages) {
@@ -665,11 +666,33 @@ function historyRow(list, song, artist, status, timestamp, category = classifyAr
  }
  if (category) row.append(jacket(category, 'history-art', 42));
  row.append(identity);
- if (['played-list', 'playable-track-list', 'favorite-track-list'].includes(list.id)) {
+ if (['played-list', 'playable-track-list', 'favorite-track-list', 'challenge-list'].includes(list.id)) {
   row.classList.add('favorite-song-row');
   row.append(favoriteButton(favoriteSongKey(artist, song), song));
  }
  list.append(row);
+}
+let challengeReadVersion = 0;
+async function refreshChallengeSongs() {
+ const version = ++challengeReadVersion;
+ const list = $('challenge-list');
+ const status = $('challenge-status');
+ list.replaceChildren();
+ status.hidden = false;
+ status.textContent = t('読み込み中…');
+ try {
+  const {songs} = await api('/api/challenge-songs');
+  if (version !== challengeReadVersion) return;
+  songs.sort((a, b) => songOrdering.compare(a.artist, b.artist) || songOrdering.compare(a.song, b.song));
+  for (const {artist, song} of songs) historyRow(list, song, artist);
+  updateFavoriteButtons(favoritesForListener());
+  status.hidden = songs.length > 0;
+  status.textContent = t('チャレンジ中の曲はまだありません。');
+ } catch (error) {
+  if (version !== challengeReadVersion) return;
+  status.hidden = false;
+  status.textContent = listenerError(error);
+ }
 }
 const favoriteStorageKey = 'emupi-request-favorites';
 const favoriteSongKey = (artist, song) => 'song:' + JSON.stringify([normalize(artist), normalize(song)]);
@@ -1274,7 +1297,7 @@ function renderAccount() {
 async function confirmSong(data){
  const status = await api(`/api/song-status?${new URLSearchParams({artist:data.artist,song:data.song})}`);
  const blocked = status.blockedReason === 'no_audio';
- if (!blocked && !status.unknownAt && status.listed !== false) return true;
+ if (!blocked && !status.challenging && !status.unknownAt && status.listed !== false) return true;
  let description = t('歌唱記録がまだない曲です。このままリクエストしますか？');
  if (status.unknownAt) {
   const formatter = new Intl.DateTimeFormat(korean ? 'ko-KR' : 'ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1284,7 +1307,9 @@ async function confirmSong(data){
    : (korean ? `${formatter.format(at)} 기준으로 えむぴー가 이 곡을 아직 익히지 못했어요.` : `${formatter.format(at)}時点では、えむぴーがこの曲をまだ覚えていませんでした。`)
   ).join('\n') + '\n' + t('それでもリクエストしますか？');
  }
- $('unknown-description').textContent = blocked ? t('この曲は音源がないため歌えません。') : description;
+ $('unknown-description').textContent = blocked ? t('この曲は音源がないため歌えません。') : status.challenging
+  ? t('この曲はチャレンジ中です。リクエストしますか？')
+  : description;
  const dialog = $('unknown-warning');
  dialog.querySelector('[value=request]').hidden = blocked;
  dialog.returnValue = '';
@@ -1292,6 +1317,7 @@ async function confirmSong(data){
   dialog.addEventListener('close', () => resolve(!blocked && dialog.returnValue === 'request'), {once:true});
   dialog.showModal();
  });
+ if (confirmed && status.challenging) data.challengeAcknowledged = true;
  if (confirmed && status.unknownAt) data.unknownAcknowledgedAt = status.unknownAt;
  return confirmed;
 }

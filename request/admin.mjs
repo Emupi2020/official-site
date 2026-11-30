@@ -6,7 +6,7 @@ const categoryTabs = [...$('roulette-categories').querySelectorAll('button')];
 const defaultCategory = 'yamapi';
 const adminMenu = $('admin-menu');
 const adminView = new URLSearchParams(location.search).get('view');
-const adminSubpage = new Map([['users', 'admin-users'], ['reports', 'admin-bug-reports'], ['suggestions', 'admin-suggestions']]).get(adminView);
+const adminSubpage = new Map([['users', 'admin-users'], ['reports', 'admin-bug-reports'], ['suggestions', 'admin-suggestions'], ['challenges', 'admin-challenges']]).get(adminView);
 if (adminSubpage) {
   $('admin-overview').hidden = true;
   $(adminSubpage).hidden = false;
@@ -270,7 +270,24 @@ const poolFor = ({ entries, round, sung = [], held = [] }) => entries.filter(ent
   entry.status === 'pending' && entry.round <= round && (drawCategory === 'all' || categoryOf(entry) === drawCategory)
     && (!sung.includes(entry.songKey) || entry.allowRepeat) && (!held.includes(entry.songKey) || entry.retryHeld)
 );
+function renderChallenges() {
+  const list = $('admin-challenge-list');
+  list.replaceChildren();
+  const songs = Object.entries(state.challengeSongs || {});
+  $('admin-challenge-empty').hidden = songs.length > 0;
+  for (const [songKey, {song, artist}] of songs) {
+    const row = node('li', '', 'row');
+    const identity = node('div');
+    identity.append(node('div', song, 'entry-title'), node('div', artist, 'small muted'));
+    const finish = node('button', '歌える曲にする', 'secondary');
+    finish.type = 'button';
+    finish.onclick = () => action('finishChallenge', {songKey});
+    row.append(identity, finish);
+    list.append(row);
+  }
+}
 function render() {
+  if (adminView === 'challenges') renderChallenges();
   if(!state)return;
   $('round').textContent=`第${state.round}回`;$('status').textContent='受付中';
   const pending=state.entries.filter(e=>e.status==='pending'&&e.round<=state.round).length;

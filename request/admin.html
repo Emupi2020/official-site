@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>リクエスト管理 | Emupi</title><link rel="stylesheet" href="/style.css?admin=menu-pages"><link rel="stylesheet" href="/bug-reports.css"><link rel="stylesheet" href="/roulette-tabs.css?spin=preview"><script src="/config.js"></script><script type="module" src="/admin.mjs?view=challenge"></script><script type="module" src="/bug-reports.mjs?v=admin-page"></script><link rel="icon" href="/favicon.svg"></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>リクエスト管理 | Emupi</title><link rel="stylesheet" href="/style.css?admin=challenge-songs"><link rel="stylesheet" href="/bug-reports.css"><link rel="stylesheet" href="/roulette-tabs.css?spin=preview"><script src="/config.js"></script><script type="module" src="/admin.mjs?v=challenge-songs"></script><script type="module" src="/bug-reports.mjs?v=admin-page"></script><link rel="icon" href="/favicon.svg"></head><body>
 <header>
   <a class="brand" href="https://emupi2020.github.io/official-site/">Emupi</a>
   <div class="admin-header-tools">
@@ -12,6 +12,7 @@
 <a href="/admin?view=users">ユーザー管理</a>
 <a href="/admin?view=reports">バグ報告</a>
 <a href="/admin?view=suggestions">入力候補</a>
+<a href="/admin?view=challenges">チャレンジ中の曲</a>
 <button id="next-session" type="button">次の配信を開始</button>
 <button id="logout" type="button">ログアウト</button>
       </nav>
@@ -43,6 +44,11 @@
 <section id="admin-suggestions" class="admin-subpage" hidden>
   <h1>入力候補</h1>
   <div id="suggestions"></div>
+</section>
+<section id="admin-challenges" class="admin-subpage" hidden>
+  <h1>チャレンジ中の曲</h1>
+  <ul id="admin-challenge-list" class="song-history admin-challenge-list"></ul>
+  <p id="admin-challenge-empty" class="note" hidden>チャレンジ中の曲はまだありません。</p>
 </section>
 <div id="admin-overview">
 <div class="row admin-top"><div><h1>リクエスト</h1><span id="round"></span> · <span id="status" class="status"></span><div class="small muted" id="counts"></div></div></div>

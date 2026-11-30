@@ -1,4 +1,4 @@
-import { initialState, publicState, playableSongs, ownRequests, requestsByName, receipt, listenerReceipt, listenerRequest, accountRequests, submit, rename, canRename, editSong, adminAction, songStatus, hasRecentPerformance, nameKey, text, Problem, prune, rolloverSession } from './domain.mjs';
+import { initialState, publicState, playableSongs, ownRequests, requestsByName, receipt, listenerReceipt, listenerRequest, accountRequests, submit, rename, canRename, editSong, adminAction, songStatus, activeChallengeSongs, seedChallengeSongs, hasRecentPerformance, nameKey, text, Problem, prune, rolloverSession } from './domain.mjs';
 import { hash, isAdmin, auth } from './auth.mjs';
 import { isOfficialSiteRequest, lineAuth, lineEnabled, listenerId, listenerSession } from './line-login.mjs';
 import { passcodeAuth, passcodeAccount, passcodeAccountId, passcodeRequiredMessage, preparePasscodeRename } from './passcode.mjs';
@@ -92,6 +92,10 @@ export async function read(env, now = Date.now()) {
     const legacy = state.suggestions !== undefined || state.unknown !== undefined;
     state.suggestions ??= [...metadata[0].values()].map(record => JSON.parse(record));
     state.unknown ??= Object.fromEntries([...metadata[1]].map(([key, record]) => [key, JSON.parse(record)]));
+    if (!state.challengeSongs) {
+      const {results} = await env.DB.prepare(`SELECT DISTINCT json_extract(entry, '$.artist') AS artist, json_extract(entry, '$.song') AS song FROM request_history WHERE json_extract(entry, '$.status') = 'challenged'`).all();
+      seedChallengeSongs(state, results.map(song => ({...song, status:'challenged'})));
+    }
     if (!rolloverSession(state, now) && !legacy) return { revision:row.revision, state, metadata };
     const saved = await saveState(env, row.revision, state, metadata);
     if (saved) continue;
@@ -235,6 +239,10 @@ async function handle(req, env) {
     const { results } = await env.DB.prepare('SELECT song_key AS songKey, artist, song FROM playable_repertoire').all();
     const repertoire = [...results, ...(state.repertoire || [])];
     return json({songs:playableSongs({...state, repertoire})});
+  }
+  if (path === '/api/challenge-songs' && req.method === 'GET') {
+    const {state} = await read(env);
+    return json({songs:activeChallengeSongs(state).map(({artist, song}) => ({artist, song}))});
   }
   if (path === '/api/song-status' && req.method === 'GET') {
     const {state} = await read(env);

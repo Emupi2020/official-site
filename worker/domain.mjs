@@ -82,10 +82,32 @@ export function unavailableReasons(record) {
   if (!record) return [];
   return Object.entries(record.reasons || { unknown: record.at }).map(([reason, at]) => ({ reason, at }));
 }
+export function seedChallengeSongs(state, archived = []) {
+  state.challengeSongs ??= Object.fromEntries([...archived, ...state.entries]
+    .filter(entry => entry.status === 'challenged')
+    .map(({artist, song}) => [songIdentity(artist, song, state.suggestions), {artist, song}]));
+}
+export function activeChallengeSongs(state) {
+  seedChallengeSongs(state);
+  return Object.entries(state.challengeSongs).map(([songKey, song]) => ({songKey, ...song}));
+}
+function recordChallengeSong(state, entry, undo) {
+  const key = entry.songKey;
+  undo.challenge = {key, previous:state.challengeSongs[key]};
+  state.challengeSongs[key] = {artist:entry.artist, song:entry.song};
+}
+function checkSongConfirmation(state, songKey, input) {
+  checkSongRequestable(songKey);
+  seedChallengeSongs(state);
+  if (state.challengeSongs[songKey] && input.challengeAcknowledged !== true) {
+    throw new Problem('この曲はチャレンジ中です。案内を確認してからリクエストしてください。', 409, 'challenge_confirmation_required');
+  }
+}
 export function songStatus(state, artist, song) {
   const key = songIdentity(text(artist, 'アーティスト名'), text(song, '曲名'), state.suggestions);
+  seedChallengeSongs(state);
   const record = state.unknown?.[key];
-  return { songKey: key, ...(noAudioSongs.has(key) ? { blockedReason:'no_audio' } : {}), unknownAt: record?.at || null, reasons: unavailableReasons(record) };
+  return { songKey: key, ...(noAudioSongs.has(key) ? { blockedReason:'no_audio' } : {}), ...(state.challengeSongs[key] ? {challenging:true} : {}), unknownAt: record?.at || null, reasons: unavailableReasons(record) };
 }
 export function hasRecentPerformance(state, songKey) {
   return (state.history || []).some(entry =>
@@ -211,7 +233,7 @@ export function submit(state, input, tokenHash, now = Date.now(), accountId = nu
   }
   if (state.entries.length >= 3000) throw new Problem('リクエストが上限に達しました。配信者にお知らせください。', 409);
   const songKey = songIdentity(artist, song, state.suggestions);
-  checkSongRequestable(songKey);
+  checkSongConfirmation(state, songKey, input);
   const unknownAt = state.unknown?.[songKey]?.at;
   if (unknownAt && input.unknownAcknowledgedAt !== unknownAt) throw new Problem('この曲の「歌えない理由」の記録を確認してから、もう一度リクエストしてください。', 409);
   const deferReason = state.sung.includes(songKey) ? 'sung' : (state.held || []).includes(songKey) ? 'unknown' : null;
@@ -236,7 +258,7 @@ export function editSong(state, entry, input) {
   const artist = text(input.artist, 'アーティスト名'), song = text(input.song, '曲名');
   if (classifyArtist(artist) !== categoryOf(entry)) throw new Problem('同じカテゴリの曲を選んでください。');
   const songKey = songIdentity(artist, song, state.suggestions);
-  checkSongRequestable(songKey);
+  checkSongConfirmation(state, songKey, input);
   const unknownAt = state.unknown?.[songKey]?.at;
   if (unknownAt && input.unknownAcknowledgedAt !== unknownAt) throw new Problem('この曲の「歌えない理由」の記録を確認してください。', 409);
   const sameSong = entry.songKey === songKey;
@@ -308,6 +330,7 @@ function performanceFor(state, entry) {
 }
 export function adminAction(state, input, now = Date.now()) {
   state.held ||= []; state.unknown ||= {}; state.history ||= [];
+  seedChallengeSongs(state);
   const current = state.entries.find(e => e.id === state.current);
   const category = input.category ?? 'all';
   if (['draw','advance'].includes(input.action) && !['all','yamapi','other'].includes(category)) throw new Problem('抽選対象を選んでください。');
@@ -413,7 +436,7 @@ export function adminAction(state, input, now = Date.now()) {
       if (current?.status !== 'selected' || input.id !== current.id || input.drawnAt !== current.drawnAt) {
         throw new Problem('当選曲が変わりました。確認してから操作してください。', 409);
       }
-      rememberQueueChange(state, [current]);
+      recordChallengeSong(state, current, rememberQueueChange(state, [current]));
       current.status = 'challenged';
       break;
     }
@@ -466,6 +489,11 @@ export function adminAction(state, input, now = Date.now()) {
         state.current = u.id; state.undo = null; break;
       }
       if (u.type === 'queue') {
+        if (u.challenge) {
+          const {key, previous} = u.challenge;
+          if (previous) state.challengeSongs[key] = previous;
+          else delete state.challengeSongs[key];
+        }
         if (u.addedId) state.entries = state.entries.filter(entry => entry.id !== u.addedId);
         for (const saved of u.entries) {
           const entry = state.entries.find(item => item.id === saved.id);
@@ -631,6 +659,7 @@ export function adminAction(state, input, now = Date.now()) {
         }
       }
       if (challenge) {
+        recordChallengeSong(state, entry, undo);
         entry.status = 'challenged';
         break;
       }
@@ -682,6 +711,17 @@ export function adminAction(state, input, now = Date.now()) {
       if (state.current === entry.id) state.current = null;
       state.undo = null;
       // Keep the same round open so the listener can fill the vacated slot.
+      return;
+    }
+    case 'finishChallenge': {
+      const songKey = text(input.songKey, '曲', 210);
+      const song = state.challengeSongs[songKey];
+      if (!song) throw new Problem('この曲はチャレンジ中ではありません。', 409);
+      checkSongRequestable(songKey);
+      state.repertoire = collectedSongs(state, [{...song, songKey}]);
+      delete state.challengeSongs[songKey];
+      delete state.unknown[songKey];
+      state.undo = null;
       return;
     }
     case 'removeSuggestion': state.suggestions = state.suggestions.filter(s => s.id !== input.id); break;
