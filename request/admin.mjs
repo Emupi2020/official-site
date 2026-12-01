@@ -313,7 +313,15 @@ function render() {
   const processed = $('entries-processed');
   processed?.replaceChildren();
   for (const table of Object.values(tables)) table.replaceChildren();
-  for(const e of [...state.entries].reverse()){
+  const performances = new Map(state.history.filter(item => item.requestId).map(item => [item.requestId, item.performedAt]));
+  const processedAt = entry => entry.processedAt ?? entry.unavailableAt ?? performances.get(entry.id)
+    ?? entry.revealedAt ?? entry.drawnAt ?? entry.createdAt ?? 0;
+  const entries = [...state.entries].reverse().sort((a, b) => {
+    const aActive = a.status === 'pending' || a.status === 'selected';
+    const bActive = b.status === 'pending' || b.status === 'selected';
+    return aActive || bActive ? Number(bActive) - Number(aActive) : processedAt(b) - processedAt(a);
+  });
+  for (const e of entries) {
     const row=node('tr','','request-row'), songCell=node('td'),nameCell=node('td',e.name),statusCell=node('td'),actionCell=node('td');
     songCell.append(node('div',e.song,'entry-title'),node('div',e.artist,'small muted'));
     statusCell.append(node('span',({pending:'抽選待ち',selected:'選択中',done:'歌唱済み',challenged:'チャレンジした',deferred:e.deferReason==='temporary'?'一時保留':'持ち越し',skipped:'見送り',removed:'取り下げ'})[e.status]||e.status,'entry-status'),node('div',`第${e.round}回`,'small muted'));

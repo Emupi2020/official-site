@@ -278,7 +278,7 @@ function byId(state, id) {
   if (!entry) throw new Problem('リクエストが見つかりません。', 404);
   return entry;
 }
-const queueFields = ['round', 'status', 'deferReason', 'retryHeld', 'allowRepeat', 'drawnAt', 'revealedAt', 'manualPick', 'autoDone', 'unavailableReason', 'unavailableAt'];
+const queueFields = ['round', 'status', 'deferReason', 'retryHeld', 'allowRepeat', 'drawnAt', 'revealedAt', 'manualPick', 'autoDone', 'unavailableReason', 'unavailableAt', 'processedAt'];
 function rememberQueueChange(state, entries) {
   const undo = { type:'queue', current:state.current, entries:entries.map(entry => ({
     id:entry.id, fields:Object.fromEntries(queueFields.filter(key => key in entry).map(key => [key, entry[key]]))
@@ -340,6 +340,16 @@ function recordUnavailableSong(state, entry, reason, now) {
   if (!state.held.includes(key)) state.held.push(key);
 }
 export function adminAction(state, input, now = Date.now()) {
+  const before = new Map(state.entries.map(entry => [entry.id, [entry.status, entry.deferReason, entry.unavailableAt]]));
+  applyAdminAction(state, input, now);
+  if (input.action === 'undo') return;
+  for (const entry of state.entries) {
+    if (entry.status === 'pending' || entry.status === 'selected') continue;
+    const previous = before.get(entry.id);
+    if (previous && (previous[0] !== entry.status || previous[1] !== entry.deferReason || previous[2] !== entry.unavailableAt)) entry.processedAt = now;
+  }
+}
+function applyAdminAction(state, input, now = Date.now()) {
   state.held ||= []; state.unknown ||= {}; state.history ||= [];
   seedChallengeSongs(state);
   const current = state.entries.find(e => e.id === state.current);
@@ -354,8 +364,8 @@ export function adminAction(state, input, now = Date.now()) {
       throw new Problem('歌えない理由を選んでください。');
     }
     state.undo = current.autoDone;
-    adminAction(state, {action:'undo'});
-    adminAction(state, input);
+    applyAdminAction(state, {action:'undo'});
+    applyAdminAction(state, input);
     state.undo = {type:'autoOverride', id:current.id, action:state.undo};
     return;
   }
@@ -364,12 +374,12 @@ export function adminAction(state, input, now = Date.now()) {
     case 'close': throw new Problem('リクエストは常時受け付けています。');
     case 'advance': {
       let completed = null;
-      if (current?.status === 'selected') { adminAction(state, { action: 'done' }); completed = state.undo; }
+      if (current?.status === 'selected') { applyAdminAction(state, { action: 'done' }); completed = state.undo; }
       if (!eligible(state,category).length) {
         if (!completed) throw new Problem('抽選できるリクエストがありません。', 409);
         state.undo = { type: 'advance', completed, drawn: null }; break;
       }
-      adminAction(state, { action: 'draw', category });
+      applyAdminAction(state, { action: 'draw', category });
       state.undo = { type: 'advance', completed, drawn: state.undo }; break;
     }
     case 'draw': {
@@ -403,7 +413,7 @@ export function adminAction(state, input, now = Date.now()) {
       const lastDraw = previous?.type === 'advance' ? previous.drawn : previous;
       const drawn = lastDraw?.type === 'draw' && lastDraw.id === current.id ? previous : null;
       current.revealedAt ??= Date.now();
-      adminAction(state, {action:'done', id:current.id});
+      applyAdminAction(state, {action:'done', id:current.id});
       const completed = state.undo;
       current.autoDone = completed.type === 'roundAdvance' ? completed.action : completed;
       state.undo = {type:'autoDraw', drawn, completed};
@@ -452,30 +462,30 @@ export function adminAction(state, input, now = Date.now()) {
       const u = state.undo;
       if (!u) throw new Problem('戻せる操作がありません。', 409);
       if (u.type === 'roundAdvance') {
-        state.round = u.from; state.undo = u.action; adminAction(state,{action:'undo'}); break;
+        state.round = u.from; state.undo = u.action; applyAdminAction(state,{action:'undo'}); break;
       }
       if (u.type === 'autoDraw') {
         state.undo = u.completed;
-        adminAction(state, {action:'undo'});
+        applyAdminAction(state, {action:'undo'});
         if (u.drawn) {
           state.undo = u.drawn;
-          adminAction(state, {action:'undo'});
+          applyAdminAction(state, {action:'undo'});
         }
         break;
       }
       if (u.type === 'autoOverride') {
         state.undo = u.action;
-        adminAction(state, {action:'undo'});
+        applyAdminAction(state, {action:'undo'});
         const entry = state.entries.find(item => item.id === u.id);
         if (entry?.status === 'selected' && state.current === entry.id) {
-          adminAction(state, {action:'completeDraw', id:entry.id, drawnAt:entry.drawnAt});
+          applyAdminAction(state, {action:'completeDraw', id:entry.id, drawnAt:entry.drawnAt});
         }
         state.undo = null;
         break;
       }
       if (u.type === 'advance') {
-        if (u.drawn) { state.undo = u.drawn; adminAction(state, { action: 'undo' }); }
-        if (u.completed) { state.undo = u.completed; adminAction(state, { action: 'undo' }); }
+        if (u.drawn) { state.undo = u.drawn; applyAdminAction(state, { action: 'undo' }); }
+        if (u.completed) { state.undo = u.completed; applyAdminAction(state, { action: 'undo' }); }
         state.undo = null; break;
       }
       if (u.type === 'unknown') {
