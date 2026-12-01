@@ -920,3 +920,25 @@ html:not([data-carry-menu], [data-request-subpage]) .request-page:has(> #entry-s
 #request-screen[hidden][inert] .slot-overview-info::after { width: min(100%, 9em); height: .85em; }
 #request-screen[hidden][inert] .slot-overview-status::after { inset-inline: 0; height: 100%; border-radius: inherit; }
 #request-screen[hidden][inert] .slot-overview-row::after { inset-inline-start: 5.32px; width: 65.36px; height: 63.84px; }
+
+.listener-layout .request-page:has(#playable-songs:not([hidden])),
+html[data-request-subpage="playable-songs"]:not([data-carry-menu]) .listener-layout .request-page:has(#menu-page[hidden][inert]) {
+  margin-block: 12px 20px;
+  padding-block: 0;
+}
+html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hidden][inert],
+html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hidden][inert] #playable-songs {
+  display: block !important;
+}
+html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hidden][inert] .menu-page-heading {
+  justify-content: flex-start;
+}
+html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hidden][inert] #playable-total {
+  display: inline-block !important;
+}
+html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hidden][inert] #playable-total::before {
+  content: '全0曲';
+  color: transparent;
+  background: var(--soft);
+  border-radius: 4px;
+}

@@ -474,6 +474,7 @@ function showMenuPage(id, focus = false) {
  activeMenuPage = menuPages.find(({button,panel}) => panel.id === id && !button.hidden) || null;
  if (previous?.panel === nameSettings && previous !== activeMenuPage) namePasscode.value = '';
  menuPage.hidden = !activeMenuPage;
+ menuPage.inert = false;
  for (const page of menuPages) page.panel.hidden = page !== activeMenuPage;
  if (!activeMenuPage) return;
  const {button,panel} = activeMenuPage;
