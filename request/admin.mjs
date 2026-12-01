@@ -158,6 +158,7 @@ function queueChoices(entry) {
     return choices;
   }
   if (entry.status === 'done') return [
+    {label:'歌えないに変更', handler:() => cantSing(entry.id, true)},
     command('チャレンジしたに変更', 'recordChallenge'),
     command('歌唱済みを取り消す', 'cancelPerformance', '歌唱済み一覧からこの記録を外し、今の抽選枠の抽選に戻しますか？'),
     command('再演用に抽選へ追加', 'encore', '歌唱済みの記録を残して、もう一度抽選に入れますか？'),
@@ -307,7 +308,7 @@ function render() {
   if (currentLabel) currentLabel.textContent = current?.manualPick ? '手動選択中の曲' : '当選中の曲';
   if(!current){$('result-name').textContent='';$('selected-song').textContent='';$('selected-artist').textContent='';}
   if(current){$('selected-song').textContent=current.song;$('selected-artist').textContent=current.artist;$('result-song').textContent=current.song;$('result-artist').textContent=current.artist;$('result-name').textContent=`${current.name} さん`;}
-  if(!selected)$('cant-sing-dialog').close('cancel');
+  if (!selected && !$('cant-sing-dialog').hasAttribute('data-correction')) $('cant-sing-dialog').close('cancel');
   const tables = { yamapi: $('entries-yamapi'), other: $('entries-other') };
   const processed = $('entries-processed');
   processed?.replaceChildren();
@@ -449,18 +450,21 @@ async function resolveWinner(operation, extra) {
   const control = $('draw').disabled ? categoryTabs.find(tab => tab.value === drawCategory) : $('draw');
   control.focus();
 }
-async function cantSing() {
-  const id = state.current;
+async function cantSing(id = state.current, correction = false) {
   const dialog = $('cant-sing-dialog');
+  dialog.toggleAttribute('data-correction', correction);
   dialog.returnValue = '';
   const reason = await new Promise(resolve => {
     dialog.addEventListener('close', () => resolve(dialog.returnValue), { once: true });
     dialog.showModal();
   });
-  if (['unknown', 'no_audio'].includes(reason)) await resolveWinner('cantSing', { id, reason });
+  dialog.removeAttribute('data-correction');
+  if (!['unknown', 'no_audio'].includes(reason)) return;
+  if (correction) await action('recordUnavailable', {id, reason});
+  else await resolveWinner('cantSing', {id, reason});
 }
-$('cant-sing').onclick = cantSing;
-$('result-cant-sing').onclick = cantSing;
+$('cant-sing').onclick = () => cantSing();
+$('result-cant-sing').onclick = () => cantSing();
 function recordWinnerChallenge() {
   const entry = state.entries.find(item => item.id === state.current);
   if (hasWinner(entry)) return resolveWinner('challenge', { id:entry.id, drawnAt:entry.drawnAt });

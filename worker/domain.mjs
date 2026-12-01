@@ -328,6 +328,17 @@ function performanceFor(state, entry) {
   return state.history.filter(item => !item.requestId && item.song === entry.song && item.artist === entry.artist
     && item.performedAt >= entry.drawnAt).sort((a, b) => a.performedAt - b.performedAt)[0];
 }
+function recordUnavailableSong(state, entry, reason, now) {
+  const key = entry.songKey;
+  const previous = state.unknown[key];
+  const at = Math.max(now, (previous?.at || 0) + 1);
+  const reasons = Object.fromEntries(unavailableReasons(previous).map(item => [item.reason, item.at]));
+  reasons[reason] = at;
+  entry.unavailableReason = reason;
+  entry.unavailableAt = at;
+  state.unknown[key] = {at, reasons, artist:entry.artist, song:entry.song};
+  if (!state.held.includes(key)) state.held.push(key);
+}
 export function adminAction(state, input, now = Date.now()) {
   state.held ||= []; state.unknown ||= {}; state.history ||= [];
   seedChallengeSongs(state);
@@ -420,15 +431,9 @@ export function adminAction(state, input, now = Date.now()) {
       const key = current.songKey, previous = state.unknown[key] || null;
       const affected = state.entries.filter(e => e.songKey === key && ['pending', 'selected'].includes(e.status)).map(e => ({ id: e.id, status: e.status, deferReason: e.deferReason }));
       state.undo = { type: 'unknown', id: current.id, key, previous, hadHold: state.held.includes(key), affected };
-      const at = Math.max(Date.now(), (previous?.at || 0) + 1);
-      const reasons = Object.fromEntries(unavailableReasons(previous).map(item => [item.reason, item.at]));
-      reasons[reason] = at;
       state.undo.previousReason = current.unavailableReason;
       state.undo.previousAt = current.unavailableAt;
-      current.unavailableReason = reason;
-      current.unavailableAt = at;
-      state.unknown[key] = { at, reasons, artist: current.artist, song: current.song };
-      if (!state.held.includes(key)) state.held.push(key);
+      recordUnavailableSong(state, current, reason, now);
       for (const e of state.entries) if (affected.some(a => a.id === e.id)) { e.status = 'deferred'; e.deferReason = 'unknown'; }
       break;
     }
@@ -509,6 +514,7 @@ export function adminAction(state, input, now = Date.now()) {
             entry.deferReason = 'sung';
           }
         }
+        if (u.heldBefore === false) state.held = state.held.filter(key => key !== u.correctedKey);
         if (u.correctedKey) {
           if (u.previousRecord) state.unknown[u.correctedKey] = u.previousRecord;
           else delete state.unknown[u.correctedKey];
@@ -626,11 +632,14 @@ export function adminAction(state, input, now = Date.now()) {
       break;
     }
     case 'recordChallenge':
+    case 'recordUnavailable':
     case 'cancelPerformance': {
       const entry = byId(state, input.id);
       if (entry.status !== 'done') throw new Problem('歌唱済みの曲を選んでください。', 409);
       const challenge = input.action === 'recordChallenge';
-      const replaced = challenge ? null : destinationConflict(state, entry, input);
+      const unavailable = input.action === 'recordUnavailable';
+      if (unavailable && !['unknown', 'no_audio'].includes(input.reason)) throw new Problem('歌えない理由を選んでください。');
+      const replaced = challenge || unavailable ? null : destinationConflict(state, entry, input);
       const performance = performanceFor(state, entry);
       const otherPerformances = state.history.filter(item => item !== performance
         && (item.songKey ?? songIdentity(item.artist, item.song, state.suggestions)) === entry.songKey);
@@ -639,12 +648,19 @@ export function adminAction(state, input, now = Date.now()) {
         && (performance ? performance.session === state.session : !state.entries.some(item => item !== entry && item.status === 'done' && item.songKey === entry.songKey));
       const related = clearSung ? state.entries.filter(item => item !== replaced && item.songKey === entry.songKey
         && item.status === 'deferred' && (!item.deferReason || item.deferReason === 'sung')) : [];
-      const undo = rememberQueueChange(state, [entry, ...(replaced ? [replaced] : []), ...related]);
+      const pending = unavailable ? state.entries.filter(item => item.songKey === entry.songKey
+        && item.status === 'pending' && !item.retryHeld) : [];
+      const undo = rememberQueueChange(state, [entry, ...(replaced ? [replaced] : []), ...related, ...pending]);
+      if (unavailable) {
+        undo.correctedKey = entry.songKey;
+        undo.previousRecord = state.unknown[entry.songKey] || null;
+        undo.heldBefore = state.held.includes(entry.songKey);
+      }
       if (performance) {
         undo.performance = performance;
         undo.historyIndex = state.history.indexOf(performance);
         state.history.splice(undo.historyIndex, 1);
-        if (performance.unknownBefore && !state.unknown[entry.songKey]
+        if (!unavailable && performance.unknownBefore && !state.unknown[entry.songKey]
           && !otherPerformances.some(item => item.performedAt >= performance.performedAt)) {
           Object.assign(undo, {correctedKey:entry.songKey, previousRecord:null});
           state.unknown[entry.songKey] = performance.unknownBefore;
@@ -657,6 +673,17 @@ export function adminAction(state, input, now = Date.now()) {
           item.deferReason = drawBlock(state, item);
           item.status = item.deferReason ? 'deferred' : 'pending';
         }
+      }
+      if (unavailable) {
+        recordUnavailableSong(state, entry, input.reason, now);
+        entry.status = 'deferred';
+        entry.deferReason = 'unknown';
+        for (const item of [...related, ...pending]) {
+          const reason = drawBlock(state, item);
+          item.deferReason = reason;
+          item.status = reason ? 'deferred' : 'pending';
+        }
+        break;
       }
       if (challenge) {
         recordChallengeSong(state, entry, undo);
