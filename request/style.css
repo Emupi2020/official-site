@@ -921,7 +921,7 @@ html:not([data-carry-menu], [data-request-subpage]) .request-page:has(> #entry-s
 #request-screen[hidden][inert] .slot-overview-status::after { inset-inline: 0; height: 100%; border-radius: inherit; }
 #request-screen[hidden][inert] .slot-overview-row::after { inset-inline-start: 5.32px; width: 65.36px; height: 63.84px; }
 
-.listener-layout .request-page:has(#playable-songs:not([hidden])),
+.listener-layout .request-page:has(#menu-page:not([hidden]) #playable-songs:not([hidden])),
 html[data-request-subpage="playable-songs"]:not([data-carry-menu]) .listener-layout .request-page:has(#menu-page[hidden][inert]) {
   margin-block: 12px 20px;
   padding-block: 0;
