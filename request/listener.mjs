@@ -1115,9 +1115,10 @@ function renderPlayableResults() {
  const artists = $('playable-artists');
  const tracks = $('playable-track-list');
  const artistList = view === 'artists' && !artist;
- const loading = playableLoading && !playableSongs && Boolean(browsing || query);
+ const waitingForSongs = playableLoading && !playableSongs;
+ const loading = waitingForSongs && Boolean(browsing || query);
  $('playable-results').setAttribute('aria-busy', String(loading));
- $('playable-feedback').classList.toggle('loading-announcement', loading);
+ $('playable-feedback').classList.toggle('loading-announcement', waitingForSongs);
  const songs = (playableSongs || []).filter(song => (!category || song.category === category) && (!artist || normalize(song.artist) === normalize(artist)));
  const matchedArtists = new Map();
  const matchedTracks = [];
@@ -1131,8 +1132,8 @@ function renderPlayableResults() {
   }
  }
  const total = $('playable-total');
- total.hidden = !playableSongs && !loading;
- total.classList.toggle('loading-total', loading);
+ total.hidden = !playableSongs && !waitingForSongs;
+ total.classList.toggle('loading-total', waitingForSongs);
  const counts = [];
  if (matchedArtists.size || artistList) counts.push(`${matchedArtists.size}${korean ? '팀' : '組'}`);
  if (matchedTracks.length || !counts.length) counts.push(`${matchedTracks.length}${korean ? '곡' : '曲'}`);
