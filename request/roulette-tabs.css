@@ -16,7 +16,7 @@
   color: var(--muted);
   font-size: 14px;
 }
-.roulette-categories button[aria-pressed="true"] {
+.roulette-categories button:is([aria-pressed="true"], [aria-selected="true"]) {
   background: var(--soft);
   color: var(--accent);
   font-weight: 700;
@@ -95,3 +95,12 @@
 .roulette-settings button { min-height: 40px; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
 .roulette-screen #roulette-message { bottom: max(54px, calc(env(safe-area-inset-bottom) + 46px)); }
 .roulette-screen:has(.roulette-settings[open]) #roulette-message { bottom: max(99px, calc(env(safe-area-inset-bottom) + 91px)); }
+
+.request-round-tabs {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  width: min(100%, 420px);
+  margin-bottom: 12px;
+}
+.request-round-tabs button { min-height: 44px; }
+.request-round-tabs span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#requests-round-panel + #processed-requests { margin-top: 16px; }
