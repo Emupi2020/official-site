@@ -330,7 +330,10 @@ function attachInvitation(dialog) {
   };
   notice.addEventListener('pointerup', (event) => releaseDrag(event, false));
   notice.addEventListener('pointercancel', (event) => releaseDrag(event, true));
-  notice.addEventListener('lostpointercapture', (event) => releaseDrag(event, true));
+  notice.addEventListener('lostpointercapture', (event) => {
+    // Touch can transfer implicit capture from a child to the card.
+    if (event.target === notice) releaseDrag(event, true);
+  });
   notice.addEventListener('click', (event) => {
     if (suppressPointerClick && event.detail > 0) return;
     if (!dialog.open || notice.dataset.step !== 'intro') return;
