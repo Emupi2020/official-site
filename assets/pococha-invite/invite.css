@@ -240,10 +240,10 @@
   animation:emupi-dust-glint .94s ease-out .31s both;
 }
 #emupi-live-invite .overlay:not([hidden]) .notice {
-  --reveal-mask:radial-gradient(ellipse closest-side,#000 70%,transparent 100%);
+  --reveal-mask:radial-gradient(ellipse closest-side,#000 38%,#000a 65%,transparent 100%);
   mask-position:center;
   mask-repeat:no-repeat;
-  animation:emupi-card-in .82s cubic-bezier(.2,.6,.3,1) .34s backwards;
+  animation:emupi-card-in 1.08s linear .34s backwards;
 }
 @keyframes emupi-invite-glow {
   from {opacity:0;transform:scale(.72)}
@@ -265,7 +265,10 @@
 }
 @keyframes emupi-card-in {
   from {opacity:0;filter:blur(7px);mask-image:var(--reveal-mask);mask-size:12% 12%}
-  to {opacity:1;filter:none;mask-image:var(--reveal-mask);mask-size:210% 210%}
+  25% {opacity:.22;mask-size:68% 68%}
+  50% {opacity:.51;mask-size:144% 144%}
+  78% {opacity:.84;mask-size:265% 265%}
+  to {opacity:1;filter:none;mask-image:var(--reveal-mask);mask-size:380% 380%}
 }
 @media (prefers-reduced-motion:reduce) {
   #emupi-live-invite .center::before,
