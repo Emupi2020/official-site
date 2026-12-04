@@ -375,7 +375,7 @@ export async function showPocochaInvitation() {
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=4', import.meta.url).href;
+  style.href = new URL('./invite.css?v=5', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});

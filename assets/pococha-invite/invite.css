@@ -457,7 +457,7 @@
 }
 #emupi-live-invite::backdrop {
   background:light-dark(#e9e8e5f5,#141416f5);
-  animation:emupi-invite-backdrop .2s ease-out both;
+  animation:emupi-invite-backdrop .65s ease-out both;
 }
 @supports ((backdrop-filter:blur(24px)) or (-webkit-backdrop-filter:blur(24px))) {
   #emupi-live-invite::backdrop {
