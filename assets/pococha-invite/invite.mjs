@@ -199,7 +199,7 @@ function attachInvitation(dialog) {
   const flight = dialog.querySelector('.invite-flight');
   const inviteIntro = dialog.querySelector('.invite-intro');
   const inviteDetails = dialog.querySelector('.invite-details');
-  const acceptInvite = dialog.querySelector('.accept-invite');
+  const invitationTitle = dialog.querySelector('#emupi-invitation-title');
   const inviteScreen = dialog.querySelector('.invite-screen');
   const confirmScreen = dialog.querySelector('.confirm-screen');
   const confirmOk = dialog.querySelector('.confirm-ok');
@@ -250,7 +250,7 @@ function attachInvitation(dialog) {
     inviteIntro.hidden = false;
     inviteDetails.hidden = true;
     inviteDetails.inert = false;
-    acceptInvite.focus();
+    invitationTitle.focus({preventScroll:true});
   };
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('cancel', (event) => {
@@ -375,7 +375,7 @@ export async function showPocochaInvitation() {
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=3', import.meta.url).href;
+  style.href = new URL('./invite.css?v=4', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});

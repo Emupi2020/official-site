@@ -975,7 +975,7 @@ window.addEventListener('DOMContentLoaded', () => {
           <div class="invite-screen">
             <div class="invite-intro">
               <div class="invitation-cover" role="img" aria-label="えむぴー"></div>
-              <h3 class="invitation-live" id="emupi-invitation-title">歌マネライブ中</h3>
+              <h3 class="invitation-live" id="emupi-invitation-title" tabindex="-1">歌マネライブ中</h3>
               <button type="button" class="accept-invite"><span class="invite-laurel" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="invitation-foil">歌マネライブへのご招待</span><span class="invite-laurel invite-laurel-right" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
             </div>
             <div class="invite-details" hidden>
@@ -1008,7 +1008,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <script type="module">
         const inviteSource = new URL(location.href).searchParams.get('from');
         if (inviteSource === 'tiktok') {
-            import('./assets/pococha-invite/invite.mjs?v=4')
+            import('./assets/pococha-invite/invite.mjs?v=5')
                 .then(({ showPocochaInvitation }) => showPocochaInvitation())
                 .catch(error => console.error('Pococha invitation could not open', error));
         }
