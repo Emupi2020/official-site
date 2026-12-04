@@ -966,6 +966,53 @@ window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
         }
     </script>
+
+    <template id="emupi-live-invite-template">
+      <dialog id="emupi-live-invite" aria-labelledby="emupi-invitation-title">
+        <div class="center"><div class="overlay">
+          <div class="notice" data-step="intro">
+          <button type="button" class="close-note" aria-label="閉じる"><span aria-hidden="true">×</span></button>
+          <div class="invite-screen">
+            <div class="invite-intro">
+              <div class="invitation-cover" role="img" aria-label="えむぴー"></div>
+              <h3 class="invitation-live" id="emupi-invitation-title">歌マネライブ中</h3>
+              <button type="button" class="accept-invite"><span class="invite-laurel" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="invitation-foil">歌マネライブへのご招待</span><span class="invite-laurel invite-laurel-right" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+            </div>
+            <div class="invite-details" hidden>
+                <h2 id="emupi-center-title">ライブ配信中</h2>
+                <div class="halo"><div class="portrait" role="img" aria-label="えむぴー"></div></div>
+              <div class="live-options">
+                <div class="invite-offer">
+                  <p class="invite"><span>招待コード</span><code>Z3133Y97</code></p>
+                  <p class="foot"><span>登録時に入力で</span><a class="rules reward" href="https://pococha-jp.pococha.com/hc/ja/articles/64539476161945" target="_blank" rel="noopener" aria-label="2,000コイン特典の詳細"><span class="reward-coins"><span class="reward-amount">約<strong>2,000円</strong>分</span>のコイン</span><span class="reward-get">GET！</span></a></p>
+                </div>
+                <button type="button" class="primary download">アプリで見る</button>
+                <p class="copy-status" role="status"></p>
+                <a class="manual-download" href="https://go.dena.my/NHFXJQN" target="_blank" rel="noopener" hidden>ダウンロードへ進む</a>
+              </div>
+              <a class="existing-user" href="https://www.pococha.com/ja-jp/app/users/20024b03-b6ca-412c-88e8-f629b6684dd6" target="_blank" rel="noopener">
+                Pocochaをお持ちの方こちらから＞
+              </a>
+            </div>
+            <canvas class="invite-curl" aria-hidden="true" hidden></canvas>
+            <div class="invite-flight" aria-hidden="true" hidden></div>
+          </div>
+          <div class="confirm-screen" hidden>
+            <p id="emupi-copy-confirm">招待コードをコピーしました。登録時に入力してください</p>
+            <a class="primary download confirm-ok" href="https://go.dena.my/NHFXJQN" target="_blank" rel="noopener">OK</a>
+          </div>
+        </div>
+        </div></div>
+      </dialog>
+    </template>
+    <script type="module">
+        const inviteSource = new URL(location.href).searchParams.get('from');
+        if (inviteSource === 'tiktok') {
+            import('./assets/pococha-invite/invite.mjs?v=1')
+                .then(({ showPocochaInvitation }) => showPocochaInvitation())
+                .catch(error => console.error('Pococha invitation could not open', error));
+        }
+    </script>
 </body>
 </html>
 
