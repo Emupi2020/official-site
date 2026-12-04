@@ -178,11 +178,11 @@
   #emupi-live-invite .invite-details {animation:none}
 }
 #emupi-live-invite .overlay:not([hidden]) .notice {
-  animation:emupi-card-in .42s cubic-bezier(.2,.7,.3,1) both;
+  animation:emupi-card-in .82s ease-out .24s both;
 }
 @keyframes emupi-card-in {
-  from {opacity:0;transform:translateY(7px) scale(.985)}
-  to {opacity:1;transform:none}
+  from {opacity:0}
+  to {opacity:1}
 }
 @media (prefers-reduced-motion:reduce) {
   #emupi-live-invite .overlay:not([hidden]) .notice {animation:none}
@@ -373,13 +373,27 @@
   overscroll-behavior:contain;
 }
 #emupi-live-invite::backdrop {
-  background:light-dark(#00000040,#00000066);
-  animation:emupi-invite-backdrop .35s ease-out both;
+  background:light-dark(#e9e8e5f5,#141416f5);
+  animation:emupi-invite-backdrop .2s ease-out both;
+}
+@supports ((backdrop-filter:blur(24px)) or (-webkit-backdrop-filter:blur(24px))) {
+  #emupi-live-invite::backdrop {
+    background:light-dark(#eeede9cc,#141416d1);
+    -webkit-backdrop-filter:blur(24px) saturate(.65);
+    backdrop-filter:blur(24px) saturate(.65);
+  }
+}
+@media (prefers-reduced-transparency:reduce) {
+  #emupi-live-invite::backdrop {
+    background:light-dark(#eeede9,#141416);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
 }
 #emupi-live-invite .overlay {position:relative}
 #emupi-live-invite .close-note {font:400 23px/1 system-ui,sans-serif}
 html:has(#emupi-live-invite[open]) {overflow:hidden}
-@keyframes emupi-invite-backdrop {from {background-color:transparent}}
+@keyframes emupi-invite-backdrop {from {opacity:0} to {opacity:1}}
 @media (prefers-reduced-motion:reduce) {
   #emupi-live-invite::backdrop {animation:none}
 }
