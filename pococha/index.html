@@ -65,6 +65,23 @@
     .status:empty { display: none; }
     a { display: inline-block; margin-top: 10px; color: var(--accent); }
     [hidden] { display: none; }
+    .copy-confirmation {
+      box-sizing: border-box;
+      width: min(305px, calc(100% - 40px));
+      padding: 25px 18px;
+      border: 0;
+      border-radius: 18px;
+      background: var(--page);
+      color: var(--ink);
+      box-shadow: 0 12px 44px #0003;
+      text-align: center;
+    }
+    .copy-confirmation::backdrop { background: #0005; }
+    .copy-confirmation p { margin: 0; font-size: 16px; font-weight: 650; }
+    @media (prefers-reduced-motion: no-preference) {
+      .copy-confirmation[open] { animation: show-confirmation 140ms ease-out both; }
+      @keyframes show-confirmation { from { opacity: 0; transform: scale(.97); } }
+    }
   </style>
 </head>
 <body>
@@ -77,11 +94,15 @@
     <p class="status" id="copy-status" role="status"></p>
     <a id="open-app" href="https://go.dena.my/NHFXJQN" hidden>アプリを開く</a>
   </main>
+  <dialog class="copy-confirmation" id="copy-confirmation" aria-labelledby="copy-confirmation-message">
+    <p id="copy-confirmation-message">招待コードをコピーしました。</p>
+  </dialog>
   <script>
     const button = document.getElementById('copy-and-open');
     const code = document.getElementById('invite-code');
     const status = document.getElementById('copy-status');
     const appLink = document.getElementById('open-app');
+    const confirmation = document.getElementById('copy-confirmation');
 
     let launchTimer;
 
@@ -90,6 +111,7 @@
       clearTimeout(launchTimer);
       launchTimer = undefined;
       button.disabled = false;
+      if (confirmation.open) confirmation.close();
       status.textContent = '';
       appLink.hidden = true;
     }
@@ -99,6 +121,10 @@
     });
     window.addEventListener('pagehide', clearLaunchFallback);
     window.addEventListener('blur', clearLaunchFallback);
+    confirmation.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      clearLaunchFallback();
+    });
 
     button.addEventListener('click', async () => {
       clearLaunchFallback();
@@ -115,8 +141,9 @@
         return;
       }
 
-      status.textContent = '招待コードをコピーしました。';
+      confirmation.showModal();
       launchTimer = setTimeout(() => {
+        confirmation.close();
         button.disabled = false;
         const showLaunchFallback = () => {
           status.textContent = '招待コードをコピーしました。アプリが開かない場合は、下のリンクから開いてください。';
@@ -132,7 +159,7 @@
           clearLaunchFallback();
           showLaunchFallback();
         }
-      }, 650);
+      }, 950);
     });
   </script>
 </body>
