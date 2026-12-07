@@ -1,3 +1,5 @@
+import {trackInvitation} from './analytics.mjs?v=1';
+
 function clipSheet(points, edge, normal, keepBefore) {
   const output = [];
   const measure = ({x, y}) => (x * normal.x + y * normal.y - edge) * (keepBefore ? 1 : -1);
@@ -376,6 +378,7 @@ function attachInvitation(dialog) {
     const attempt = openCount;
     try {
       await navigator.clipboard.writeText(code.textContent.trim());
+      trackInvitation('tiktok', 'copy');
       if (attempt !== openCount) return;
       status.textContent = '';
       manualDownload.hidden = true;
@@ -411,6 +414,7 @@ function attachInvitation(dialog) {
     return;
   }
   dialog.showModal();
+  trackInvitation('tiktok', 'open');
   resetInvitation();
 }
 

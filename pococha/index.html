@@ -97,7 +97,9 @@
   <dialog class="copy-confirmation" id="copy-confirmation" aria-labelledby="copy-confirmation-message">
     <p id="copy-confirmation-message">招待コードをコピーしました。</p>
   </dialog>
-  <script>
+  <script type="module">
+    import {trackInvitation} from '../assets/pococha-invite/analytics.mjs?v=1';
+
     const button = document.getElementById('copy-and-open');
     const code = document.getElementById('invite-code');
     const status = document.getElementById('copy-status');
@@ -148,6 +150,7 @@
         return;
       }
 
+      trackInvitation('x', 'copy');
       confirmation.showModal();
       launchTimer = setTimeout(() => {
         if (lostFocusDuringLaunch) return;
@@ -167,6 +170,7 @@
         }
       }, 950);
     });
+    trackInvitation('x', 'open');
   </script>
 </body>
 </html>

@@ -1014,7 +1014,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <script type="module">
         const inviteSource = new URL(location.href).searchParams.get('from');
         if (inviteSource === 'tiktok') {
-            import('./assets/pococha-invite/invite.mjs?v=15')
+            import('./assets/pococha-invite/invite.mjs?v=16')
                 .then(({ showPocochaInvitation }) => showPocochaInvitation())
                 .catch(error => console.error('Pococha invitation could not open', error));
         }
