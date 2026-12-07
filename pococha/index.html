@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="えむぴーのPococha招待コードをコピーして、アプリを開けます。">
+  <title>Pocochaの招待コード | Emupi</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #fff;
+      --ink: #1d1d1f;
+      --muted: #606066;
+      --code-bg: #f3f3f6;
+      --accent: #0066cc;
+      --on-accent: #fff;
+      font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #1c1c1e;
+        --ink: #f5f5f7;
+        --muted: #b0b0b6;
+        --code-bg: #2c2c30;
+        --accent: #63abff;
+        --on-accent: #17171a;
+      }
+    }
+    body { margin: 0; background: var(--page); color: var(--ink); }
+    main {
+      box-sizing: border-box;
+      width: min(100%, 392px);
+      margin-inline: auto;
+      padding: clamp(40px, 14vh, 112px) 24px 32px;
+      text-align: center;
+    }
+    .app-icon { display: block; margin: 0 auto 16px; border-radius: 22px; }
+    h1 { margin: 0 0 27px; font-size: 23px; }
+    .invitation { margin: 0; font-size: 15px; font-weight: 600; }
+    code {
+      display: inline-block;
+      padding: 4px 9px;
+      margin-inline-start: 5px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      font-size: 16px;
+      user-select: all;
+    }
+    .hint, .status { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .hint { margin: 9px 0 20px; }
+    button {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .status { margin: 14px 0 0; }
+    .status:empty { display: none; }
+    a { display: inline-block; margin-top: 10px; color: var(--accent); }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="app-icon" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/31/56/b3/3156b3c0-348e-d159-ac74-e50b2ddc88be/Placeholder.mill/400x400Icon.ApSiOS01-75.webp" alt="" width="96" height="96">
+    <h1>Pococha</h1>
+    <p class="invitation">招待コード <code id="invite-code">Z3133Y97</code></p>
+    <p class="hint">アプリの最初の登録画面で入力してください。</p>
+    <button type="button" id="copy-and-open">招待コードをコピーしてアプリを開く</button>
+    <p class="status" id="copy-status" role="status"></p>
+    <a id="open-app" href="https://go.dena.my/NHFXJQN" hidden>アプリを開く</a>
+  </main>
+  <script>
+    const button = document.getElementById('copy-and-open');
+    const code = document.getElementById('invite-code');
+    const status = document.getElementById('copy-status');
+    const appLink = document.getElementById('open-app');
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        await navigator.clipboard.writeText(code.textContent.trim());
+        status.textContent = '招待コードをコピーしました。';
+        appLink.hidden = false;
+        location.assign(appLink.href);
+      } catch {
+        status.textContent = '自動コピーできない場合は、コードを長押ししてコピーしてください。';
+        appLink.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

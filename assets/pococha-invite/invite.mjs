@@ -188,7 +188,7 @@ function animateCurl(renderer, from, to, duration, paced = false) {
   });
 }
 
-function attachInvitation(dialog, source) {
+function attachInvitation(dialog) {
   const notice = dialog.querySelector('.notice');
   const close = dialog.querySelector('.close-note');
   const download = dialog.querySelector('.download');
@@ -217,9 +217,7 @@ function attachInvitation(dialog, source) {
   const continueUrl = new URL(invitationUrl);
   continueUrl.searchParams.set('download', 'store');
   confirmOk.href = isEmbeddedBrowser ? continueUrl.href : storeUrl;
-  const appUrl = 'https://go.dena.my/NHFXJQN';
-  manualDownload.href = source === 'x' ? appUrl : storeUrl;
-  if (source === 'x') manualDownload.textContent = 'アプリを開く';
+  manualDownload.href = storeUrl;
   const showBrowserGuide = () => {
     confirmOk.hidden = true;
     storeHelp.hidden = false;
@@ -381,12 +379,6 @@ function attachInvitation(dialog, source) {
       if (attempt !== openCount) return;
       status.textContent = '';
       manualDownload.hidden = true;
-      if (source === 'x') {
-        status.textContent = '招待コードをコピーしました。';
-        manualDownload.hidden = false;
-        location.assign(appUrl);
-        return;
-      }
       showConfirmation(true);
       const readyUrl = new URL(invitationUrl);
       readyUrl.searchParams.set('download', 'ready');
@@ -418,42 +410,22 @@ function attachInvitation(dialog, source) {
     }
     return;
   }
-  if (source === 'x') {
-    const title = inviteDetails.querySelector('h2');
-    title.textContent = 'Pococha';
-    title.tabIndex = -1;
-    inviteDetails.querySelector('.foot').textContent = 'アプリの最初の登録画面で入力してください。';
-    download.textContent = '招待コードをコピーしてアプリを開く';
-    const appIcon = document.createElement('img');
-    appIcon.className = 'x-app-icon';
-    appIcon.src = 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/31/56/b3/3156b3c0-348e-d159-ac74-e50b2ddc88be/Placeholder.mill/400x400Icon.ApSiOS01-75.webp';
-    appIcon.alt = '';
-    appIcon.width = 96;
-    appIcon.height = 96;
-    appIcon.addEventListener('error', () => appIcon.remove(), {once:true});
-    title.before(appIcon);
-    inviteDetails.hidden = false;
-    finishTurn();
-    dialog.showModal();
-    title.focus({preventScroll:true});
-    return;
-  }
   dialog.showModal();
   resetInvitation();
 }
 
-export async function showPocochaInvitation(source) {
+export async function showPocochaInvitation() {
   const template = document.getElementById('emupi-live-invite-template');
   if (!template || document.getElementById('emupi-live-invite')) return;
 
   const font = document.createElement('link');
   font.rel = 'stylesheet';
   font.href = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap';
-  if (source === 'tiktok') document.head.append(font);
+  document.head.append(font);
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=11', import.meta.url).href;
+  style.href = new URL('./invite.css?v=12', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});
@@ -461,7 +433,6 @@ export async function showPocochaInvitation(source) {
   });
 
   const dialog = template.content.firstElementChild.cloneNode(true);
-  dialog.dataset.entry = source;
   document.body.append(dialog);
-  attachInvitation(dialog, source);
+  attachInvitation(dialog);
 }

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja" class="scroll-smooth">
 <head>
+    <script>
+        if (new URLSearchParams(location.search).get('from') === 'x') {
+            location.replace(new URL('./pococha/', location.href));
+        }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Emupi Official | Pro. Beyond.</title>
@@ -1008,9 +1013,9 @@ window.addEventListener('DOMContentLoaded', () => {
     </template>
     <script type="module">
         const inviteSource = new URL(location.href).searchParams.get('from');
-        if (inviteSource === 'tiktok' || inviteSource === 'x') {
-            import('./assets/pococha-invite/invite.mjs?v=14')
-                .then(({ showPocochaInvitation }) => showPocochaInvitation(inviteSource))
+        if (inviteSource === 'tiktok') {
+            import('./assets/pococha-invite/invite.mjs?v=15')
+                .then(({ showPocochaInvitation }) => showPocochaInvitation())
                 .catch(error => console.error('Pococha invitation could not open', error));
         }
     </script>
