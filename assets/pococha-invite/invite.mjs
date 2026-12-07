@@ -220,23 +220,11 @@ function attachInvitation(dialog) {
   manualDownload.href = storeUrl;
   const showBrowserGuide = () => {
     confirmOk.hidden = true;
-    storeHelp.textContent = '画面右上の「…」から「ブラウザで開く」を選ぶと、Pocochaのダウンロードに進みます。';
     storeHelp.hidden = false;
     storeHelp.focus({preventScroll:true});
   };
-  confirmOk.addEventListener('click', (event) => {
-    if (!isTikTokBrowser) {
-      storeHelp.hidden = false;
-      return;
-    }
-    try {
-      history.replaceState(history.state, '', continueUrl);
-    } catch {
-      // Let the link load the same-site continuation if the webview blocks history edits.
-      return;
-    }
-    event.preventDefault();
-    showBrowserGuide();
+  confirmOk.addEventListener('click', () => {
+    if (!isTikTokBrowser) storeHelp.hidden = false;
   });
   let copying = false;
   let openCount = 0;
