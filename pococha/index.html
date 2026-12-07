@@ -89,6 +89,7 @@
       if (launchTimer === undefined) return;
       clearTimeout(launchTimer);
       launchTimer = undefined;
+      button.disabled = false;
       status.textContent = '';
       appLink.hidden = true;
     }
@@ -110,25 +111,28 @@
       } catch {
         status.textContent = '自動コピーできない場合は、コードを長押ししてコピーしてください。';
         appLink.hidden = false;
-        return;
-      } finally {
         button.disabled = false;
+        return;
       }
 
-      const showLaunchFallback = () => {
-        status.textContent = '招待コードをコピーしました。アプリが開かない場合は、下のリンクから開いてください。';
-        appLink.hidden = false;
-      };
+      status.textContent = '招待コードをコピーしました。';
       launchTimer = setTimeout(() => {
-        if (!document.hidden && document.hasFocus()) showLaunchFallback();
-      }, 2200);
+        button.disabled = false;
+        const showLaunchFallback = () => {
+          status.textContent = '招待コードをコピーしました。アプリが開かない場合は、下のリンクから開いてください。';
+          appLink.hidden = false;
+        };
+        launchTimer = setTimeout(() => {
+          if (!document.hidden && document.hasFocus()) showLaunchFallback();
+        }, 2200);
 
-      try {
-        location.assign(appLink.href);
-      } catch {
-        clearLaunchFallback();
-        showLaunchFallback();
-      }
+        try {
+          location.assign(appLink.href);
+        } catch {
+          clearLaunchFallback();
+          showLaunchFallback();
+        }
+      }, 650);
     });
   </script>
 </body>
