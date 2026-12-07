@@ -105,11 +105,13 @@
     const confirmation = document.getElementById('copy-confirmation');
 
     let launchTimer;
+    let lostFocusDuringLaunch = false;
 
     function clearLaunchFallback() {
       if (launchTimer === undefined) return;
       clearTimeout(launchTimer);
       launchTimer = undefined;
+      lostFocusDuringLaunch = false;
       button.disabled = false;
       if (confirmation.open) confirmation.close();
       status.textContent = '';
@@ -120,7 +122,12 @@
       if (document.hidden) clearLaunchFallback();
     });
     window.addEventListener('pagehide', clearLaunchFallback);
-    window.addEventListener('blur', clearLaunchFallback);
+    window.addEventListener('blur', () => {
+      if (launchTimer !== undefined) lostFocusDuringLaunch = true;
+    });
+    window.addEventListener('focus', () => {
+      if (lostFocusDuringLaunch) clearLaunchFallback();
+    });
     confirmation.addEventListener('cancel', (event) => {
       event.preventDefault();
       clearLaunchFallback();
@@ -143,9 +150,9 @@
 
       confirmation.showModal();
       launchTimer = setTimeout(() => {
-        confirmation.close();
-        button.disabled = false;
+        if (lostFocusDuringLaunch) return;
         const showLaunchFallback = () => {
+          clearLaunchFallback();
           status.textContent = '招待コードをコピーしました。アプリが開かない場合は、下のリンクから開いてください。';
           appLink.hidden = false;
         };
@@ -156,7 +163,6 @@
         try {
           location.assign(appLink.href);
         } catch {
-          clearLaunchFallback();
           showLaunchFallback();
         }
       }, 950);
