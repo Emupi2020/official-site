@@ -204,10 +204,19 @@ function attachInvitation(dialog) {
   const confirmScreen = dialog.querySelector('.confirm-screen');
   const confirmOk = dialog.querySelector('.confirm-ok');
   const storeHelp = dialog.querySelector('.store-help');
-  const storeUrl = /Android/i.test(navigator.userAgent)
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isTikTokBrowser = /TikTok|musical_ly|BytedanceWebview|trill_|;\s*wv\)/i.test(navigator.userAgent);
+  const storeUrl = isAndroid
     ? 'https://play.google.com/store/apps/details?id=com.dena.pokota'
     : confirmOk.href;
-  confirmOk.href = storeUrl;
+  const invitationUrl = new URL(location.href);
+  const downloadStep = invitationUrl.searchParams.get('download');
+  const resumingDownload = downloadStep === 'ready' || downloadStep === 'store';
+  invitationUrl.searchParams.delete('download');
+  const deviceStoreLabel = isAndroid ? 'Google Playを開く' : 'App Storeを開く';
+  const continueUrl = new URL(invitationUrl);
+  continueUrl.searchParams.set('download', 'store');
+  confirmOk.href = isTikTokBrowser && downloadStep !== 'store' ? continueUrl.href : storeUrl;
   manualDownload.href = storeUrl;
   confirmOk.addEventListener('click', () => {
     storeHelp.hidden = false;
@@ -269,7 +278,12 @@ function attachInvitation(dialog) {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog && notice.dataset.step === 'details') dialog.close();
   });
-  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  dialog.addEventListener('close', () => {
+    if (new URL(location.href).searchParams.has('download')) {
+      history.replaceState(history.state, '', invitationUrl);
+    }
+    dialog.remove();
+  }, {once:true});
   const finishTurn = () => {
     clearFlight();
     notice.dataset.step = 'details';
@@ -361,6 +375,14 @@ function attachInvitation(dialog) {
       status.textContent = '';
       manualDownload.hidden = true;
       showConfirmation(true);
+      const readyUrl = new URL(invitationUrl);
+      readyUrl.searchParams.set('download', 'ready');
+      try {
+        history.replaceState(history.state, '', readyUrl);
+      } catch {
+        // The OK link can still load the continuation in restricted webviews.
+      }
+      if (isTikTokBrowser) storeHelp.hidden = false;
       confirmOk.focus();
     } catch {
       if (attempt !== openCount) return;
@@ -371,6 +393,15 @@ function attachInvitation(dialog) {
     }
   });
   dialog.showModal();
+  if (resumingDownload) {
+    notice.dataset.step = 'details';
+    showConfirmation(true);
+    storeHelp.hidden = !isTikTokBrowser;
+    confirmOk.textContent = isTikTokBrowser && downloadStep !== 'store' ? 'ダウンロードへ進む' : deviceStoreLabel;
+    confirmOk.focus();
+    if (!isTikTokBrowser) location.replace(storeUrl);
+    return;
+  }
   resetInvitation();
 }
 
