@@ -1000,7 +1000,7 @@ window.addEventListener('DOMContentLoaded', () => {
           <div class="confirm-screen" hidden>
             <p id="emupi-copy-confirm">招待コードをコピーしました。登録時に入力してください</p>
             <a class="primary download confirm-ok" href="https://apps.apple.com/jp/app/pococha-live/id1175969205">OK</a>
-            <p class="store-help" role="status" hidden>ストアが開かない場合は、右上の「…」からブラウザで開いてください。</p>
+            <p class="store-help" role="status" tabindex="-1" hidden>ストアが開かない場合は、右上の「…」からブラウザで開いてください。</p>
           </div>
         </div>
         </div></div>
@@ -1009,7 +1009,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <script type="module">
         const inviteSource = new URL(location.href).searchParams.get('from');
         if (inviteSource === 'tiktok') {
-            import('./assets/pococha-invite/invite.mjs?v=10')
+            import('./assets/pococha-invite/invite.mjs?v=11')
                 .then(({ showPocochaInvitation }) => showPocochaInvitation())
                 .catch(error => console.error('Pococha invitation could not open', error));
         }

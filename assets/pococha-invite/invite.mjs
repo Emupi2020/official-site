@@ -216,10 +216,27 @@ function attachInvitation(dialog) {
   const deviceStoreLabel = isAndroid ? 'Google Playを開く' : 'App Storeを開く';
   const continueUrl = new URL(invitationUrl);
   continueUrl.searchParams.set('download', 'store');
-  confirmOk.href = isTikTokBrowser && downloadStep !== 'store' ? continueUrl.href : storeUrl;
+  confirmOk.href = isTikTokBrowser ? continueUrl.href : storeUrl;
   manualDownload.href = storeUrl;
-  confirmOk.addEventListener('click', () => {
+  const showBrowserGuide = () => {
+    confirmOk.hidden = true;
+    storeHelp.textContent = '画面右上の「…」から「ブラウザで開く」を選ぶと、Pocochaのダウンロードに進みます。';
     storeHelp.hidden = false;
+    storeHelp.focus({preventScroll:true});
+  };
+  confirmOk.addEventListener('click', (event) => {
+    if (!isTikTokBrowser) {
+      storeHelp.hidden = false;
+      return;
+    }
+    try {
+      history.replaceState(history.state, '', continueUrl);
+    } catch {
+      // Let the link load the same-site continuation if the webview blocks history edits.
+      return;
+    }
+    event.preventDefault();
+    showBrowserGuide();
   });
   let copying = false;
   let openCount = 0;
@@ -382,7 +399,6 @@ function attachInvitation(dialog) {
       } catch {
         // The OK link can still load the continuation in restricted webviews.
       }
-      if (isTikTokBrowser) storeHelp.hidden = false;
       confirmOk.focus();
     } catch {
       if (attempt !== openCount) return;
@@ -392,16 +408,21 @@ function attachInvitation(dialog) {
       copying = false;
     }
   });
-  dialog.showModal();
   if (resumingDownload) {
+    dialog.dataset.resumingDownload = '';
     notice.dataset.step = 'details';
     showConfirmation(true);
-    storeHelp.hidden = !isTikTokBrowser;
-    confirmOk.textContent = isTikTokBrowser && downloadStep !== 'store' ? 'ダウンロードへ進む' : deviceStoreLabel;
-    confirmOk.focus();
-    if (!isTikTokBrowser) location.replace(storeUrl);
+    dialog.showModal();
+    if (isTikTokBrowser) {
+      showBrowserGuide();
+    } else {
+      confirmOk.textContent = deviceStoreLabel;
+      confirmOk.focus();
+      location.replace(storeUrl);
+    }
     return;
   }
+  dialog.showModal();
   resetInvitation();
 }
 
@@ -416,7 +437,7 @@ export async function showPocochaInvitation() {
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=8', import.meta.url).href;
+  style.href = new URL('./invite.css?v=9', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});

@@ -99,6 +99,14 @@
 #emupi-live-invite .confirm-screen {padding:20px 4px 2px}
 #emupi-live-invite .confirm-screen p {max-width:15em;margin:0 auto 16px;font-size:15px;line-height:1.65}
 #emupi-live-invite .confirm-ok {max-width:150px;margin:0 auto}
+#emupi-live-invite .confirm-ok[hidden] {display:none}
+#emupi-live-invite[data-resuming-download]::backdrop,
+#emupi-live-invite[data-resuming-download] .center::before,
+#emupi-live-invite[data-resuming-download] .overlay::before,
+#emupi-live-invite[data-resuming-download] .overlay::after,
+#emupi-live-invite[data-resuming-download] .overlay:not([hidden]) .notice {
+  animation:none;
+}
 #emupi-live-invite .confirm-screen .store-help {margin:12px auto 0;color:var(--soft);font-size:12px}
 #emupi-live-invite .invite-offer .invite {gap:3px 6px}
 #emupi-live-invite .invite-offer .invite code {font-size:14px;background:light-dark(#e2e7ef,#303743);box-shadow:inset 0 0 0 1px light-dark(#c4ccd9,#505865);border-radius:5px;padding:2px 5px}
