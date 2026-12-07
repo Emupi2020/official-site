@@ -83,18 +83,51 @@
     const status = document.getElementById('copy-status');
     const appLink = document.getElementById('open-app');
 
+    let launchTimer;
+
+    function clearLaunchFallback() {
+      if (launchTimer === undefined) return;
+      clearTimeout(launchTimer);
+      launchTimer = undefined;
+      status.textContent = '';
+      appLink.hidden = true;
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearLaunchFallback();
+    });
+    window.addEventListener('pagehide', clearLaunchFallback);
+    window.addEventListener('blur', clearLaunchFallback);
+
     button.addEventListener('click', async () => {
+      clearLaunchFallback();
       button.disabled = true;
+      status.textContent = '';
+      appLink.hidden = true;
+
       try {
         await navigator.clipboard.writeText(code.textContent.trim());
-        status.textContent = '招待コードをコピーしました。';
-        appLink.hidden = false;
-        location.assign(appLink.href);
       } catch {
         status.textContent = '自動コピーできない場合は、コードを長押ししてコピーしてください。';
         appLink.hidden = false;
+        return;
       } finally {
         button.disabled = false;
+      }
+
+      const showLaunchFallback = () => {
+        status.textContent = '招待コードをコピーしました。アプリが開かない場合は、下のリンクから開いてください。';
+        appLink.hidden = false;
+      };
+      launchTimer = setTimeout(() => {
+        if (!document.hidden && document.hasFocus()) showLaunchFallback();
+      }, 2200);
+
+      try {
+        location.assign(appLink.href);
+      } catch {
+        clearLaunchFallback();
+        showLaunchFallback();
       }
     });
   </script>
