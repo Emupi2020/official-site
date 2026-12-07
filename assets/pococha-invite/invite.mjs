@@ -203,6 +203,15 @@ function attachInvitation(dialog) {
   const inviteScreen = dialog.querySelector('.invite-screen');
   const confirmScreen = dialog.querySelector('.confirm-screen');
   const confirmOk = dialog.querySelector('.confirm-ok');
+  const storeHelp = dialog.querySelector('.store-help');
+  const storeUrl = /Android/i.test(navigator.userAgent)
+    ? 'https://play.google.com/store/apps/details?id=com.dena.pokota'
+    : confirmOk.href;
+  confirmOk.href = storeUrl;
+  manualDownload.href = storeUrl;
+  confirmOk.addEventListener('click', () => {
+    storeHelp.hidden = false;
+  });
   let copying = false;
   let openCount = 0;
   let drag = null;
@@ -211,6 +220,7 @@ function attachInvitation(dialog) {
   const showConfirmation = (show) => {
     inviteScreen.hidden = show;
     confirmScreen.hidden = !show;
+    storeHelp.hidden = true;
     dialog.setAttribute('aria-labelledby', show ? 'emupi-copy-confirm' : 'emupi-invitation-title');
   };
   const clearFlight = () => {
@@ -375,7 +385,7 @@ export async function showPocochaInvitation() {
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=7', import.meta.url).href;
+  style.href = new URL('./invite.css?v=8', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});

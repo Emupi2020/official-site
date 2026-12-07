@@ -988,7 +988,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <button type="button" class="primary download">アプリで見る</button>
                 <p class="copy-status" role="status"></p>
-                <a class="manual-download" href="https://go.dena.my/NHFXJQN" target="_blank" rel="noopener" hidden>ダウンロードへ進む</a>
+                <a class="manual-download" href="https://apps.apple.com/jp/app/pococha-live/id1175969205" hidden>ダウンロードへ進む</a>
               </div>
               <a class="existing-user" href="https://www.pococha.com/ja-jp/app/users/20024b03-b6ca-412c-88e8-f629b6684dd6" target="_blank" rel="noopener">
                 Pocochaをお持ちの方こちらから＞
@@ -999,7 +999,8 @@ window.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="confirm-screen" hidden>
             <p id="emupi-copy-confirm">招待コードをコピーしました。登録時に入力してください</p>
-            <a class="primary download confirm-ok" href="https://go.dena.my/NHFXJQN" target="_blank" rel="noopener">OK</a>
+            <a class="primary download confirm-ok" href="https://apps.apple.com/jp/app/pococha-live/id1175969205">OK</a>
+            <p class="store-help" role="status" hidden>ストアが開かない場合は、右上の「…」からブラウザで開いてください。</p>
           </div>
         </div>
         </div></div>
@@ -1008,7 +1009,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <script type="module">
         const inviteSource = new URL(location.href).searchParams.get('from');
         if (inviteSource === 'tiktok') {
-            import('./assets/pococha-invite/invite.mjs?v=8')
+            import('./assets/pococha-invite/invite.mjs?v=9')
                 .then(({ showPocochaInvitation }) => showPocochaInvitation())
                 .catch(error => console.error('Pococha invitation could not open', error));
         }
