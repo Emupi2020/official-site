@@ -100,11 +100,11 @@
 #emupi-live-invite .confirm-screen p {max-width:15em;margin:0 auto 16px;font-size:15px;line-height:1.65}
 #emupi-live-invite .confirm-ok {max-width:150px;margin:0 auto}
 #emupi-live-invite .confirm-ok[hidden] {display:none}
-#emupi-live-invite[data-resuming-download]::backdrop,
-#emupi-live-invite[data-resuming-download] .center::before,
-#emupi-live-invite[data-resuming-download] .overlay::before,
-#emupi-live-invite[data-resuming-download] .overlay::after,
-#emupi-live-invite[data-resuming-download] .overlay:not([hidden]) .notice {
+#emupi-live-invite:is([data-resuming-download],[data-entry="x"])::backdrop,
+#emupi-live-invite:is([data-resuming-download],[data-entry="x"]) .center::before,
+#emupi-live-invite:is([data-resuming-download],[data-entry="x"]) .overlay::before,
+#emupi-live-invite:is([data-resuming-download],[data-entry="x"]) .overlay::after,
+#emupi-live-invite:is([data-resuming-download],[data-entry="x"]) .overlay:not([hidden]) .notice {
   animation:none;
 }
 #emupi-live-invite .confirm-screen .store-help {margin:12px auto 0;color:var(--soft);font-size:12px}
@@ -393,6 +393,17 @@
   padding-block:0;
 }
 #emupi-live-invite .invite-details .invite-offer {align-self:center}
+#emupi-live-invite[data-entry="x"] .center .notice[data-step="details"] {padding:26px 18px 22px}
+#emupi-live-invite[data-entry="x"] .invite-details h2 {font-size:18px;margin:0 24px 18px}
+#emupi-live-invite[data-entry="x"] .invite-details h2:focus {outline:none}
+#emupi-live-invite[data-entry="x"] .invite-details h2::before,
+#emupi-live-invite[data-entry="x"] .invite-details .halo,
+#emupi-live-invite[data-entry="x"] .invite-details .existing-user {display:none}
+#emupi-live-invite[data-entry="x"] .live-options {grid-template-columns:minmax(0,1fr);gap:12px}
+#emupi-live-invite[data-entry="x"] .invite {justify-content:center}
+#emupi-live-invite[data-entry="x"] .foot {display:block;text-align:center;margin-top:8px;font-size:12px}
+#emupi-live-invite[data-entry="x"] .invite code {font-size:16px}
+#emupi-live-invite[data-entry="x"] button.download {white-space:normal;min-height:46px;padding:8px 10px}
 @container (max-width:290px) {
   #emupi-live-invite .invite-details .halo {width:88px;flex-shrink:0}
   #emupi-live-invite .invite-details .live-options {gap:6px 8px}

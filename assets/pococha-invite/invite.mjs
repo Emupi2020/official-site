@@ -188,7 +188,7 @@ function animateCurl(renderer, from, to, duration, paced = false) {
   });
 }
 
-function attachInvitation(dialog) {
+function attachInvitation(dialog, source) {
   const notice = dialog.querySelector('.notice');
   const close = dialog.querySelector('.close-note');
   const download = dialog.querySelector('.download');
@@ -205,7 +205,7 @@ function attachInvitation(dialog) {
   const confirmOk = dialog.querySelector('.confirm-ok');
   const storeHelp = dialog.querySelector('.store-help');
   const isAndroid = /Android/i.test(navigator.userAgent);
-  const isTikTokBrowser = /TikTok|musical_ly|BytedanceWebview|trill_|;\s*wv\)/i.test(navigator.userAgent);
+  const isEmbeddedBrowser = /TikTok|musical_ly|BytedanceWebview|trill_|Twitter|;\s*wv\)/i.test(navigator.userAgent);
   const storeUrl = isAndroid
     ? 'https://play.google.com/store/apps/details?id=com.dena.pokota'
     : confirmOk.href;
@@ -216,7 +216,7 @@ function attachInvitation(dialog) {
   const deviceStoreLabel = isAndroid ? 'Google Playを開く' : 'App Storeを開く';
   const continueUrl = new URL(invitationUrl);
   continueUrl.searchParams.set('download', 'store');
-  confirmOk.href = isTikTokBrowser ? continueUrl.href : storeUrl;
+  confirmOk.href = isEmbeddedBrowser ? continueUrl.href : storeUrl;
   manualDownload.href = storeUrl;
   const showBrowserGuide = () => {
     confirmOk.hidden = true;
@@ -224,7 +224,7 @@ function attachInvitation(dialog) {
     storeHelp.focus({preventScroll:true});
   };
   confirmOk.addEventListener('click', () => {
-    if (!isTikTokBrowser) storeHelp.hidden = false;
+    if (!isEmbeddedBrowser) storeHelp.hidden = false;
   });
   let copying = false;
   let openCount = 0;
@@ -401,7 +401,7 @@ function attachInvitation(dialog) {
     notice.dataset.step = 'details';
     showConfirmation(true);
     dialog.showModal();
-    if (isTikTokBrowser) {
+    if (isEmbeddedBrowser) {
       showBrowserGuide();
     } else {
       confirmOk.textContent = deviceStoreLabel;
@@ -410,22 +410,34 @@ function attachInvitation(dialog) {
     }
     return;
   }
+  if (source === 'x') {
+    const title = inviteDetails.querySelector('h2');
+    title.textContent = 'Pocochaをダウンロード';
+    title.tabIndex = -1;
+    inviteDetails.querySelector('.foot').textContent = 'アプリの最初の登録画面で入力してください。';
+    download.textContent = '招待コードをコピーしてダウンロード';
+    inviteDetails.hidden = false;
+    finishTurn();
+    dialog.showModal();
+    title.focus({preventScroll:true});
+    return;
+  }
   dialog.showModal();
   resetInvitation();
 }
 
-export async function showPocochaInvitation() {
+export async function showPocochaInvitation(source) {
   const template = document.getElementById('emupi-live-invite-template');
   if (!template || document.getElementById('emupi-live-invite')) return;
 
   const font = document.createElement('link');
   font.rel = 'stylesheet';
   font.href = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap';
-  document.head.append(font);
+  if (source === 'tiktok') document.head.append(font);
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=9', import.meta.url).href;
+  style.href = new URL('./invite.css?v=10', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});
@@ -433,6 +445,7 @@ export async function showPocochaInvitation() {
   });
 
   const dialog = template.content.firstElementChild.cloneNode(true);
+  dialog.dataset.entry = source;
   document.body.append(dialog);
-  attachInvitation(dialog);
+  attachInvitation(dialog, source);
 }
