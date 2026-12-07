@@ -393,17 +393,39 @@
   padding-block:0;
 }
 #emupi-live-invite .invite-details .invite-offer {align-self:center}
-#emupi-live-invite[data-entry="x"] .center .notice[data-step="details"] {padding:26px 18px 22px}
-#emupi-live-invite[data-entry="x"] .invite-details h2 {font-size:18px;margin:0 24px 18px}
+#emupi-live-invite[data-entry="x"] {
+  width:100%;
+  height:100%;
+  max-height:none;
+  border-radius:0;
+  background:var(--paper);
+}
+#emupi-live-invite[data-entry="x"] .center .notice[data-step="details"] {
+  width:min(100%,390px);
+  margin:0 auto;
+  padding:clamp(44px,13vh,116px) 24px 28px;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+#emupi-live-invite[data-entry="x"] .x-app-icon {display:block;margin:0 auto 14px;border-radius:22px}
+#emupi-live-invite[data-entry="x"] .invite-details h2 {font-size:21px;margin:0 0 25px}
 #emupi-live-invite[data-entry="x"] .invite-details h2:focus {outline:none}
+#emupi-live-invite[data-entry="x"] .close-note,
 #emupi-live-invite[data-entry="x"] .invite-details h2::before,
 #emupi-live-invite[data-entry="x"] .invite-details .halo,
 #emupi-live-invite[data-entry="x"] .invite-details .existing-user {display:none}
-#emupi-live-invite[data-entry="x"] .live-options {grid-template-columns:minmax(0,1fr);gap:12px}
+#emupi-live-invite[data-entry="x"] .live-options {grid-template-columns:minmax(0,1fr);gap:16px}
 #emupi-live-invite[data-entry="x"] .invite {justify-content:center}
-#emupi-live-invite[data-entry="x"] .foot {display:block;text-align:center;margin-top:8px;font-size:12px}
+#emupi-live-invite[data-entry="x"] .foot {display:block;text-align:center;margin-top:7px;font-size:12px}
 #emupi-live-invite[data-entry="x"] .invite code {font-size:16px}
-#emupi-live-invite[data-entry="x"] button.download {white-space:normal;min-height:46px;padding:8px 10px}
+#emupi-live-invite[data-entry="x"] button.download {
+  white-space:normal;
+  min-height:50px;
+  padding:10px 14px;
+  border-radius:999px;
+  font-size:14px;
+}
 @container (max-width:290px) {
   #emupi-live-invite .invite-details .halo {width:88px;flex-shrink:0}
   #emupi-live-invite .invite-details .live-options {gap:6px 8px}

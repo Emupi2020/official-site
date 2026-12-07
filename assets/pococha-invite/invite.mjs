@@ -217,7 +217,9 @@ function attachInvitation(dialog, source) {
   const continueUrl = new URL(invitationUrl);
   continueUrl.searchParams.set('download', 'store');
   confirmOk.href = isEmbeddedBrowser ? continueUrl.href : storeUrl;
-  manualDownload.href = storeUrl;
+  const appUrl = 'https://go.dena.my/NHFXJQN';
+  manualDownload.href = source === 'x' ? appUrl : storeUrl;
+  if (source === 'x') manualDownload.textContent = 'アプリを開く';
   const showBrowserGuide = () => {
     confirmOk.hidden = true;
     storeHelp.hidden = false;
@@ -379,6 +381,12 @@ function attachInvitation(dialog, source) {
       if (attempt !== openCount) return;
       status.textContent = '';
       manualDownload.hidden = true;
+      if (source === 'x') {
+        status.textContent = '招待コードをコピーしました。';
+        manualDownload.hidden = false;
+        location.assign(appUrl);
+        return;
+      }
       showConfirmation(true);
       const readyUrl = new URL(invitationUrl);
       readyUrl.searchParams.set('download', 'ready');
@@ -412,10 +420,18 @@ function attachInvitation(dialog, source) {
   }
   if (source === 'x') {
     const title = inviteDetails.querySelector('h2');
-    title.textContent = 'Pocochaをダウンロード';
+    title.textContent = 'Pococha';
     title.tabIndex = -1;
     inviteDetails.querySelector('.foot').textContent = 'アプリの最初の登録画面で入力してください。';
-    download.textContent = '招待コードをコピーしてダウンロード';
+    download.textContent = '招待コードをコピーしてアプリを開く';
+    const appIcon = document.createElement('img');
+    appIcon.className = 'x-app-icon';
+    appIcon.src = 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/31/56/b3/3156b3c0-348e-d159-ac74-e50b2ddc88be/Placeholder.mill/400x400Icon.ApSiOS01-75.webp';
+    appIcon.alt = '';
+    appIcon.width = 96;
+    appIcon.height = 96;
+    appIcon.addEventListener('error', () => appIcon.remove(), {once:true});
+    title.before(appIcon);
     inviteDetails.hidden = false;
     finishTurn();
     dialog.showModal();
@@ -437,7 +453,7 @@ export async function showPocochaInvitation(source) {
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=10', import.meta.url).href;
+  style.href = new URL('./invite.css?v=11', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});
