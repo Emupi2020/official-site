@@ -1000,9 +1000,9 @@ dialog.request-winner[open] {
 @media (prefers-reduced-motion: no-preference) {
   @supports ((background-clip: text) or (-webkit-background-clip: text)) {
     .request-winner[open] h2 {
-      --winner-red: light-dark(#a91f2d, #ff818a);
-      --winner-highlight: light-dark(#cf4954, #ffc1c6);
-      background-image: linear-gradient(90deg, var(--winner-red) 38%, var(--winner-highlight) 50%, var(--winner-red) 62%);
+      --winner-red: light-dark(#9d1426, #f45c70);
+      --winner-highlight: light-dark(#ff858e, #ffe1e5);
+      background-image: linear-gradient(90deg, var(--winner-red) 42%, var(--winner-highlight) 49%, var(--winner-highlight) 51%, var(--winner-red) 58%);
       background-size: 250% 100%;
       background-repeat: no-repeat;
       -webkit-background-clip: text;
@@ -1053,8 +1053,8 @@ dialog.request-winner[open] {
   height: 21px;
   border: 1px solid #fff;
   border-radius: 50%;
-  background: #ffe17a;
-  color: #594000;
+  background: light-dark(#bc2435, #cf3046);
+  color: #fff;
   font-size: 12px;
   line-height: 1;
   pointer-events: none;
@@ -1063,7 +1063,7 @@ dialog.request-winner[open] {
 .request-winner-label {
   display: block;
   margin-block-start: 2px;
-  color: light-dark(#805600, #ffdb74);
+  color: light-dark(#a91f2d, #ff818a);
   font-size: 12px;
   font-weight: 650;
 }
