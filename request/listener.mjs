@@ -2,7 +2,7 @@ import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { classifyArtist, categoryLabel, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
-import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=round-song-categories';
+import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=song-request-actions';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
@@ -43,7 +43,7 @@ function renderDuplicateSlots() {
  reservation.hidden = !currentSlots.every(hasSlotRequest);
  if (reservation.hidden) {
   reservation.open = false;
-  if (activeSlot?.reserved) {
+  if (activeSlot?.reserved && !canOpenReservation(activeSlot)) {
    window.history.replaceState({...window.history.state, currentSlot:null}, '');
    showSlot(null, !activeMenuPage);
   }
@@ -233,9 +233,12 @@ function renderSlotOverview(slot) {
  } else renderStatusTag(status, empty ? 'unrequested' : slot.reserved ? 'reserved' : 'submitted');
  slot.overview.classList.toggle('is-empty', empty);
 }
+function canOpenReservation(slot) {
+ return !reservation.hidden || currentSlots.some(current => current.category === slot.category && hasSlotRequest(current));
+}
 function showSlot(id, focus = false) {
  const previous = activeSlot;
- activeSlot = slots.find(slot => slot.id === id && (!slot.reserved || !reservation.hidden)) || null;
+ activeSlot = slots.find(slot => slot.id === id && (!slot.reserved || canOpenReservation(slot))) || null;
  if (previous !== activeSlot) $('request-status-dialog').close();
  if (activeSlot?.reserved) reservation.open = true;
  $('request-overview').hidden = Boolean(activeSlot);
@@ -683,27 +686,43 @@ async function refreshChallengeSongs() {
 const favoriteStorageKey = 'emupi-request-favorites';
 const favoriteSongKey = (artist, song) => 'song:' + JSON.stringify([normalize(artist), normalize(song)]);
 const songDetails = $('song-details-dialog');
-function songRequestDraft(artist) {
- const slot = currentSlots.find(item => item.category === classifyArtist(artist));
- if (!state || !lookupName() || $('request-screen').hidden || !slot || hasSlotRequest(slot)) return null;
+function songRequestAction(artist, song) {
+ if (!state || !lookupName() || $('request-screen').hidden) return {};
+ const category = classifyArtist(artist);
+ const current = currentSlots.find(slot => slot.category === category);
+ const next = reservationSlots.find(slot => slot.category === category);
+ const songKey = favoriteSongKey(artist, song);
+ const existing = [current, next].find(slot => {
+  const entry = slot.entry;
+  return entry && (slot.token || account.receipts.some(receipt => receipt.id === entry.id))
+   && favoriteSongKey(entry.artist, entry.song) === songKey;
+ });
+ if (existing) return {status: existing.reserved ? '予約済み' : 'リクエスト済み'};
+ const slot = hasSlotRequest(current) ? next : current;
+ if (hasSlotRequest(slot)) return {status: 'リクエスト・予約済み'};
  const fieldArtist = field(slot, 'artist');
  const value = fieldArtist instanceof HTMLSelectElement
   ? [...fieldArtist.options].find(option => normalize(option.value) === normalize(artist))?.value
   : artist;
- return value ? {slot, value} : null;
+ return value ? {slot, value} : {};
 }
 function openSongDetails(artist, song) {
  renderSongIdentity($('song-details-title'), $('song-details-artist'), song, artist);
  $('song-details-art').replaceChildren(jacket(classifyArtist(artist), 'song-details-jacket', 64));
  const request = $('song-details-request');
- request.hidden = !songRequestDraft(artist);
+ const status = $('song-details-request-status');
+ const renderAction = () => {
+  const action = songRequestAction(artist, song);
+  request.hidden = !action.slot;
+  request.textContent = t(action.slot?.reserved ? '次の抽選枠に予約する' : 'リクエストする');
+  status.hidden = !action.status;
+  status.textContent = action.status ? t(action.status) : '';
+  return action;
+ };
+ renderAction();
  request.onclick = () => {
-  const draft = songRequestDraft(artist);
-  if (!draft || busy) {
-   request.hidden = !draft;
-   return;
-  }
-  const {slot, value} = draft;
+  const {slot, value} = renderAction();
+  if (!slot || busy) return;
   songDetails.close();
   const url = new URL(location.href);
   for (const key of ['view', 'category', 'artist', 'term', 'preview']) url.searchParams.delete(key);
