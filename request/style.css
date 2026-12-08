@@ -967,30 +967,55 @@ html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hi
   margin-bottom: 12px;
 }
 
-.request-winner {
-  position: relative;
-  margin-block-end: var(--page-title-gap);
-  padding: 18px 36px 20px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--card);
+dialog.request-winner {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(56px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color-scheme: light dark;
+  background: light-dark(#fff, #1c1c1e);
+  color: light-dark(#1d1d1f, #f5f5f7);
   text-align: center;
+  overflow-y: auto;
 }
-.request-winner h2 { margin: 0 0 12px; color: var(--accent); font-size: 17px; }
+dialog.request-winner[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+}
+.request-winner h2 { margin: 0 0 22px; color: light-dark(#0063c6, #73b7ff); font-size: clamp(19px, 5vw, 28px); }
+.request-winner h2:focus { outline: none; }
 .request-winner .request-winner-close {
   position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 4px;
-  width: 44px;
-  height: 44px;
+  inset-block-start: max(8px, env(safe-area-inset-top));
+  inset-inline-end: max(12px, env(safe-area-inset-right));
+  width: 48px;
+  min-height: 48px;
   padding: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 22px;
+  border-radius: 50%;
+  background: light-dark(#eeeef1, #363638);
+  color: inherit;
+  font-size: 25px;
 }
-.request-winner-cover { display: block; margin-inline: auto; border-radius: 9px; }
-#request-winner-song { margin: 10px 0 0; font-size: 21px; font-weight: 650; overflow-wrap: anywhere; }
-#request-winner-artist { margin: 2px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.request-winner-cover {
+  display: block;
+  width: min(70vw, 42dvh, 320px);
+  height: auto;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 14px;
+}
+#request-winner-song { margin: 16px 0 0; font-size: clamp(23px, 6vw, 36px); font-weight: 650; overflow-wrap: anywhere; }
+#request-winner-artist { margin: 3px 0 0; color: light-dark(#686870, #b7b7c0); overflow-wrap: anywhere; }
 
 .request-winner-art { position: relative; display: block; width: 76px; }
 .request-winner-badge {

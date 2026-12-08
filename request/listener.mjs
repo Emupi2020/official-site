@@ -1253,25 +1253,40 @@ function renderWinner() {
  const showWinner = Boolean(lookupName() && owned);
  const matchingSlot = showWinner && currentSlots.find(slot => slot.entry?.id === winner.id);
  for (const [slot, badge] of winnerBadges) badge.hidden = slot !== matchingSlot;
- winnerCard.hidden = !showWinner || dismissedWinner === key;
- compactWinner.hidden = !showWinner || !winnerCard.hidden || Boolean(matchingSlot);
- if (!showWinner || renderedWinner === key) return;
- renderedWinner = key;
- $('request-winner-art').replaceChildren(jacket(classifyArtist(winner.artist), 'request-winner-cover', 132));
- $('request-winner-song').textContent = winner.song;
- $('request-winner-artist').textContent = winner.artist;
- const badge = document.createElement('span');
- badge.className = 'request-winner-badge';
- badge.textContent = t('当選');
- $('request-winner-compact-art').replaceChildren(jacket(classifyArtist(winner.artist), 'slot-overview-art', 76), badge);
- $('request-winner-compact-song').textContent = winner.song;
- $('request-winner-compact-artist').textContent = winner.artist;
+ const dismissed = dismissedWinner === key;
+ const onTop = !$('request-screen').hidden && !$('request-overview').hidden && menuPage.hidden
+  && $('request-menu').inert && $('user-menu').inert;
+ const shouldOpen = showWinner && !dismissed && onTop;
+ compactWinner.hidden = !showWinner || !dismissed || Boolean(matchingSlot);
+ if (winnerCard.open && !shouldOpen) winnerCard.close();
+ if (!showWinner) return;
+ if (renderedWinner !== key) {
+  renderedWinner = key;
+  const category = classifyArtist(winner.artist);
+  const cover = jacket(category, 'request-winner-cover', 320);
+  cover.src = category === 'yamapi' ? './yamapi-white-large.png' : './other-smoke-retouched.png';
+  $('request-winner-art').replaceChildren(cover);
+  $('request-winner-song').textContent = winner.song;
+  $('request-winner-artist').textContent = winner.artist;
+  const badge = document.createElement('span');
+  badge.className = 'request-winner-badge';
+  badge.textContent = t('当選');
+  $('request-winner-compact-art').replaceChildren(jacket(classifyArtist(winner.artist), 'slot-overview-art', 76), badge);
+  $('request-winner-compact-song').textContent = winner.song;
+  $('request-winner-compact-artist').textContent = winner.artist;
+ }
+ if (shouldOpen && !winnerCard.open && !document.querySelector('dialog[open]')) winnerCard.showModal();
 }
-$('request-winner-close').onclick = () => {
+function dismissWinner() {
  dismissedWinner = renderedWinner;
  safeSet(dismissedWinnerKey, dismissedWinner);
  renderWinner();
  $('request-title').focus({preventScroll:true});
+}
+$('request-winner-close').onclick = dismissWinner;
+winnerCard.oncancel = event => {
+ event.preventDefault();
+ dismissWinner();
 };
 function refreshWinnerOnReturn() {
  if (!document.hidden && !$('request-screen').hidden && lookupName()) {

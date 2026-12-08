@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>当選表示のテスト | 歌まねリクエスト</title>
-<link rel="stylesheet" href="./style.css?entry=winner-badge">
+<link rel="stylesheet" href="./style.css?entry=winner-fullscreen">
 </head>
 <body class="listener-layout">
 <header>歌まねリクエスト β版</header>
 <main class="request-page">
 <h1 id="request-title" tabindex="-1">リクエストはこちらから</h1>
-<section id="request-winner" class="request-winner" aria-labelledby="request-winner-title">
+<dialog id="request-winner" class="request-winner" aria-labelledby="request-winner-title">
   <button id="request-winner-close" class="request-winner-close" type="button" aria-label="閉じる">×</button>
-  <h2 id="request-winner-title">あなたのリクエストが当選！</h2>
-  <div id="request-winner-art"><img class="request-winner-cover" src="./yamapi-white.png" alt="" width="132" height="132"></div>
+  <h2 id="request-winner-title" tabindex="-1" autofocus>あなたのリクエストが当選！</h2>
+  <div id="request-winner-art"><img class="request-winner-cover" src="./yamapi-white-large.png" alt="" width="132" height="132"></div>
   <p id="request-winner-song">Reason</p>
   <p id="request-winner-artist">山下智久</p>
-</section>
+</dialog>
 <div class="request-overview-rows">
   <div class="slot-overview-row">
     <div class="request-winner-art">
@@ -36,13 +36,16 @@
 const card = document.getElementById('request-winner');
 const close = document.getElementById('request-winner-close');
 const restore = document.getElementById('restore-winner');
-close.onclick = () => {
- card.hidden = true;
+function dismissWinner() {
+ card.close();
  restore.hidden = false;
  document.getElementById('request-title').focus({preventScroll:true});
-};
+}
+close.onclick = dismissWinner;
+card.oncancel = event => { event.preventDefault(); dismissWinner(); };
+card.showModal();
 restore.onclick = () => {
- card.hidden = false;
+ card.showModal();
  restore.hidden = true;
  close.focus({preventScroll:true});
 };

@@ -29,7 +29,7 @@
     });
 })();
 </script>
-<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-badge"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=winner-badge"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
+<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-fullscreen"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=winner-fullscreen"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
 <header class="global-nav listener-nav">
   <div class="nav-content">
     <a id="request-home" href="./" aria-label="リクエストトップ"><span class="nav-icon-container" aria-hidden="true"><svg class="nav-logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="48%" dominant-baseline="central" text-anchor="middle" font-size="17" fill="currentColor" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">🅿︎</text></svg></span><span class="request-beta">歌まねリクエスト β版</span></a>
@@ -132,13 +132,13 @@
   <a id="entry-line" class="entry-line" href="/auth/line/start" hidden>LINEでログイン</a>
 </section>
 <div id="request-screen" hidden inert><div class="request-top"><h1 id="request-title" tabindex="-1">リクエストはこちらから</h1></div><div id="request-overview">
-<section id="request-winner" class="request-winner" aria-labelledby="request-winner-title" hidden>
+<dialog id="request-winner" class="request-winner" aria-labelledby="request-winner-title">
   <button id="request-winner-close" class="request-winner-close" type="button" aria-label="閉じる">×</button>
-  <h2 id="request-winner-title">あなたのリクエストが当選！</h2>
+  <h2 id="request-winner-title" tabindex="-1" autofocus>あなたのリクエストが当選！</h2>
   <div id="request-winner-art"></div>
   <p id="request-winner-song"></p>
   <p id="request-winner-artist"></p>
-</section>
+</dialog>
 <div id="request-winner-compact" class="slot-overview-row request-winner-compact" hidden>
   <div id="request-winner-compact-art" class="request-winner-art"></div>
   <span class="slot-overview-info"><strong id="request-winner-compact-song"></strong><span id="request-winner-compact-artist" class="slot-overview-song"></span></span>
