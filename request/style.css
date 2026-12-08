@@ -966,3 +966,28 @@ html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hi
   border-bottom: 1px solid var(--border);
   margin-bottom: 12px;
 }
+
+.request-winner {
+  position: relative;
+  margin-block-end: var(--page-title-gap);
+  padding: 18px 36px 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  text-align: center;
+}
+.request-winner h2 { margin: 0 0 12px; color: var(--accent); font-size: 17px; }
+.request-winner .request-winner-close {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+}
+.request-winner-cover { display: block; margin-inline: auto; border-radius: 9px; }
+#request-winner-song { margin: 10px 0 0; font-size: 21px; font-weight: 650; overflow-wrap: anywhere; }
+#request-winner-artist { margin: 2px 0 0; color: var(--muted); overflow-wrap: anywhere; }

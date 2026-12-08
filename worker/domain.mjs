@@ -170,6 +170,19 @@ function playedForRound(state, current) {
   }
   return played.sort((a, b) => (a.performedAt ?? 0) - (b.performedAt ?? 0));
 }
+function latestRevealedWinner(state, current) {
+  const revealed = entry => ({
+    id:entry.id, song:entry.song, artist:entry.artist,
+    revealedAt:entry.revealedAt, drawnAt:entry.drawnAt ?? entry.revealedAt
+  });
+  const fromHistory = (state.history || []).filter(item => item.session === state.session && item.requestId && item.performedAt)
+    .map(item => ({id:item.requestId, song:item.song, artist:item.artist, revealedAt:item.performedAt, drawnAt:item.performedAt}));
+  const fromDraws = state.entries.filter(entry => entry.revealedAt
+    && (entry.drawSession === state.session || (entry.drawSession == null && entry === current))
+    && ['selected', 'done', 'challenged', 'skipped', 'deferred'].includes(entry.status)).map(revealed);
+  return [...fromDraws, ...fromHistory].reduce((latest, entry) =>
+    !latest || entry.revealedAt > latest.revealedAt ? entry : latest, null);
+}
 export function publicState(state) {
   const current = state.entries.find(e => e.id === state.current);
   const played = (state.history || []).filter(e => e.session === state.session).map(e => ({ song: e.song, artist: e.artist, performedAt: e.performedAt }));
@@ -182,7 +195,7 @@ export function publicState(state) {
     played.push({ song: current.song, artist: current.artist, performedAt: current.revealedAt });
   }
   const candidates = eligible(state).map(({song, artist}) => ({song, artist}));
-  return { round: state.round, rounds: state.rounds, session: state.session, open: true, nextRound: state.round + 1, reserved: state.entries.filter(e => e.round === roundFor(state, categoryOf(e)) + 1 && !['done','removed','skipped','challenged'].includes(e.status)).length, remaining: candidates.length, candidates, played, roundPlayed:playedForRound(state, current), result: current ? { id: current.id, song: current.song, artist: current.artist, status: current.status, drawnAt: current.drawnAt } : null };
+  return { round: state.round, rounds: state.rounds, session: state.session, open: true, nextRound: state.round + 1, reserved: state.entries.filter(e => e.round === roundFor(state, categoryOf(e)) + 1 && !['done','removed','skipped','challenged'].includes(e.status)).length, remaining: candidates.length, candidates, latestWinner:latestRevealedWinner(state, current), played, roundPlayed:playedForRound(state, current), result: current ? { id: current.id, song: current.song, artist: current.artist, status: current.status, drawnAt: current.drawnAt } : null };
 }
 export function ownRequests(state, hashes) {
   const allowed = new Set(hashes);
@@ -289,7 +302,7 @@ function byId(state, id) {
   if (!entry) throw new Problem('リクエストが見つかりません。', 404);
   return entry;
 }
-const queueFields = ['round', 'status', 'deferReason', 'retryHeld', 'allowRepeat', 'drawnAt', 'revealedAt', 'manualPick', 'autoDone', 'unavailableReason', 'unavailableAt', 'processedAt'];
+const queueFields = ['round', 'drawSession', 'status', 'deferReason', 'retryHeld', 'allowRepeat', 'drawnAt', 'revealedAt', 'manualPick', 'autoDone', 'unavailableReason', 'unavailableAt', 'processedAt'];
 function rememberQueueChange(state, entries) {
   const undo = { type:'queue', current:state.current, entries:entries.map(entry => ({
     id:entry.id, fields:Object.fromEntries(queueFields.filter(key => key in entry).map(key => [key, entry[key]]))
@@ -329,6 +342,7 @@ function chooseEntry(state, entry, manual = false) {
   delete entry.revealedAt;
   entry.status = 'selected';
   entry.drawnAt = Date.now();
+  entry.drawSession = state.session;
   entry.manualPick = manual;
   if (manual) entry.revealedAt = entry.drawnAt;
   state.current = entry.id;

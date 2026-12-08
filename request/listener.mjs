@@ -2,7 +2,7 @@ import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { classifyArtist, categoryLabel, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
-import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=song-request-actions';
+import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=winner-cover';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
@@ -1228,6 +1228,40 @@ const playedHistory = $('played-history');
 const rouletteSongs = $('roulette-songs');
 let rouletteSongsLoaded = false;
 let publicSongLists;
+const winnerCard = $('request-winner');
+const dismissedWinnerKey = 'emupi-dismissed-winner';
+let dismissedWinner = safeGet(dismissedWinnerKey);
+let renderedWinner;
+function renderWinner() {
+ const winner = publicSongLists?.latestWinner;
+ const key = winner ? JSON.stringify([winner.id, winner.revealedAt]) : '';
+ const owned = winner && (account.entries.some(entry => entry.id === winner.id)
+  || myRequests.some(entry => entry.id === winner.id));
+ winnerCard.hidden = !lookupName() || !owned || dismissedWinner === key;
+ if (winnerCard.hidden || renderedWinner === key) return;
+ renderedWinner = key;
+ $('request-winner-art').replaceChildren(jacket(classifyArtist(winner.artist), 'request-winner-cover', 132));
+ $('request-winner-song').textContent = winner.song;
+ $('request-winner-artist').textContent = winner.artist;
+}
+$('request-winner-close').onclick = () => {
+ dismissedWinner = renderedWinner;
+ safeSet(dismissedWinnerKey, dismissedWinner);
+ winnerCard.hidden = true;
+ $('request-title').focus({preventScroll:true});
+};
+function refreshWinnerOnReturn() {
+ if (!document.hidden && !$('request-screen').hidden && lookupName()) {
+  readPublicState().catch(() => {});
+ }
+}
+document.addEventListener('visibilitychange', refreshWinnerOnReturn);
+setInterval(() => {
+ if (!$('request-overview').hidden && menuPage.hidden) refreshWinnerOnReturn();
+}, 15_000);
+window.addEventListener('pageshow', event => {
+ if (event.persisted) refreshWinnerOnReturn();
+});
 function categorySongs(panel, songs) {
  const category = panel.querySelector('[data-round-song-category][aria-pressed="true"]').dataset.roundSongCategory;
  return songs.filter(song => classifyArtist(song.artist) === category);
@@ -1260,6 +1294,7 @@ async function readPublicState() {
  if (version > playedVersion) {
   playedVersion = version;
   publicSongLists = next;
+  renderWinner();
   renderPublicSongLists();
   rouletteSongsLoaded = true;
  }
@@ -1356,6 +1391,7 @@ function renderRequests() {
  }
  renderDuplicateSlots();
  renderUserCurrentRequests();
+ renderWinner();
  renderGreeting();
  lock(busy);
  const archived = archive?.owner === historyOwner() ? archive.entries : [];
