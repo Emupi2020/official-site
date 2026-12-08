@@ -181,7 +181,8 @@ export function publicState(state) {
   if (current?.status === 'selected' && current.revealedAt) {
     played.push({ song: current.song, artist: current.artist, performedAt: current.revealedAt });
   }
-  return { round: state.round, rounds: state.rounds, session: state.session, open: true, nextRound: state.round + 1, reserved: state.entries.filter(e => e.round === roundFor(state, categoryOf(e)) + 1 && !['done','removed','skipped','challenged'].includes(e.status)).length, remaining: eligible(state).length, candidates: eligible(state).map(e => ({ song: e.song })), played, roundPlayed:playedForRound(state, current), result: current ? { id: current.id, song: current.song, artist: current.artist, status: current.status, drawnAt: current.drawnAt } : null };
+  const candidates = eligible(state).map(({song, artist}) => ({song, artist}));
+  return { round: state.round, rounds: state.rounds, session: state.session, open: true, nextRound: state.round + 1, reserved: state.entries.filter(e => e.round === roundFor(state, categoryOf(e)) + 1 && !['done','removed','skipped','challenged'].includes(e.status)).length, remaining: candidates.length, candidates, played, roundPlayed:playedForRound(state, current), result: current ? { id: current.id, song: current.song, artist: current.artist, status: current.status, drawnAt: current.drawnAt } : null };
 }
 export function ownRequests(state, hashes) {
   const allowed = new Set(hashes);

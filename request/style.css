@@ -214,6 +214,7 @@ body:has(.request-page) { background: #f2f2f7; }
   font: inherit;
 }
 .song-page-total { color: var(--muted); font-size: 14px; white-space: nowrap; }
+#menu-page:has(#roulette-songs[hidden]) #roulette-songs-total,
 #menu-page:has(#played-history[hidden]) #played-total,
 #menu-page:has(#playable-songs[hidden]) #playable-total { display: none; }
 .playable-search-field {

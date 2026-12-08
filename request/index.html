@@ -29,7 +29,7 @@
     });
 })();
 </script>
-<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=playable-first-paint-aligned"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=category-rounds"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
+<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=roulette-songs"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=roulette-songs"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
 <header class="global-nav listener-nav">
   <div class="nav-content">
     <a id="request-home" href="./" aria-label="リクエストトップ"><span class="nav-icon-container" aria-hidden="true"><svg class="nav-logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="48%" dominant-baseline="central" text-anchor="middle" font-size="17" fill="currentColor" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">🅿︎</text></svg></span><span class="request-beta">歌まねリクエスト β版</span></a>
@@ -52,6 +52,7 @@
   </button>
   <nav id="request-menu" class="request-menu" aria-label="リクエストメニュー" inert>
     <div class="request-menu-content">
+<button class="request-menu-link" type="button" data-menu-page="roulette-songs" aria-controls="roulette-songs">今ルーレットに入っている曲</button>
 <button class="request-menu-link" type="button" data-menu-page="played-history" aria-controls="played-history">今の抽選枠で歌い終った曲<span id="played-count"></span></button>
 <button class="request-menu-link" type="button" data-menu-page="playable-songs" aria-controls="playable-songs">歌える曲</button>
 <button class="request-menu-link" type="button" data-menu-page="challenge-songs" aria-controls="challenge-songs">チャレンジ中の曲</button>
@@ -169,6 +170,7 @@
   <nav id="playable-breadcrumbs" class="playable-breadcrumbs" aria-label="歌える曲の階層" hidden></nav>
   <div class="menu-page-heading">
     <h1 id="menu-page-title" tabindex="-1">歌える曲</h1>
+    <span id="roulette-songs-total" class="song-page-total" hidden></span>
     <span id="played-total" class="song-page-total" hidden></span>
     <span id="playable-total" class="song-page-total" role="status" hidden></span>
   </div>
@@ -208,6 +210,10 @@
       <ul id="favorite-track-list" class="song-history"></ul>
     </section>
     <p id="favorite-empty" class="note" hidden>お気に入りはまだありません。</p>
+  </div>
+  <div id="roulette-songs" hidden>
+    <ul id="roulette-song-list" class="song-history"></ul>
+    <p id="roulette-songs-status" class="note" role="status">読み込み中…</p>
   </div>
   <div id="played-history" hidden>
     <ul id="played-list" class="song-history"></ul>

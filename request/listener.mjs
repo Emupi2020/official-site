@@ -2,7 +2,7 @@ import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { classifyArtist, categoryLabel, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
-import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=challenge-songs';
+import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=roulette-songs';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
@@ -483,7 +483,7 @@ function showMenuPage(id, focus = false) {
  $('favorite-feedback').hidden = true;
  menuPage.querySelector('.artist-favorite')?.remove();
  if (panel.id === 'playable-songs') showPlayableCategory(window.history.state);
- if (['playable-songs', 'played-history', 'challenge-songs'].includes(panel.id)) loadFavorites();
+ if (['playable-songs', 'played-history', 'challenge-songs', 'roulette-songs'].includes(panel.id)) loadFavorites();
  if (panel === nameSettings && activeMenuPage !== previous) {
   newName.value = lookupName();
   namePasscode.value = '';
@@ -496,7 +496,7 @@ function showMenuPage(id, focus = false) {
  if (panel.id === 'pococha-glossary' && !glossaryTerm) restoreGlossaryPosition?.();
  if (panel.id === 'my-history') return loadArchivedHistory();
  if (panel.id === 'favorites') return openFavorites();
- if (panel.id === 'played-history') return refreshPlayed();
+ if (['played-history', 'roulette-songs'].includes(panel.id)) return refreshPublicSongLists();
  if (panel.id === 'challenge-songs') return refreshChallengeSongs();
  if (panel.id === 'playable-songs' && previous !== activeMenuPage) return refreshPlayable();
 }
@@ -1200,6 +1200,8 @@ async function refreshPlayable() {
  }
 }
 const playedHistory = $('played-history');
+const rouletteSongs = $('roulette-songs');
+let rouletteSongsLoaded = false;
 let publicReadVersion = 0, playedVersion = 0, playedLoading = false;
 async function readPublicState() {
  const version = ++publicReadVersion;
@@ -1207,14 +1209,27 @@ async function readPublicState() {
  if (version > playedVersion) {
   playedVersion = version;
   renderPlayed(next.roundPlayed ?? next.played ?? []);
+  const list = $('roulette-song-list');
+  const candidates = next.candidates ?? [];
+  const status = $('roulette-songs-status');
+  const total = $('roulette-songs-total');
+  list.replaceChildren();
+  for (const {song, artist} of candidates) historyRow(list, song, artist);
+  total.textContent = totalTracks(candidates.length);
+  total.hidden = false;
+  status.textContent = t('今ルーレットに入っている曲はありません。');
+  status.hidden = candidates.length > 0;
+  rouletteSongsLoaded = true;
  }
  return next;
 }
-async function refreshPlayed() {
- if (playedHistory.hidden || document.hidden || playedLoading) return;
+async function refreshPublicSongLists() {
+ if ((playedHistory.hidden && rouletteSongs.hidden) || document.hidden || playedLoading) return;
  playedLoading = true;
  try { await readPublicState(); }
- catch { /* Keep the last visible list if the refresh fails. */ }
+ catch (error) {
+  if (!rouletteSongsLoaded) $('roulette-songs-status').textContent = listenerError(error);
+ }
  finally { playedLoading = false; }
 }
 async function refresh({useAccountName = false} = {}){
