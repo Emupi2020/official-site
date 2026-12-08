@@ -195,7 +195,7 @@ test('最後の曲を歌えない扱いにすると自動切替、途中到着�
 test('初期空回は飛ばさず、全件消化後は予約がなくても次の回で待つ',()=>{
  const s=initialState();assert.equal(publicState(s).open,true);submit(s,{...input('A','曲A','歌手'),round:2},'a');assert.equal(s.round,1);assert.equal(eligible(s).length,0);
  submit(s,{...input('B','曲B','歌手'),round:1},'b');adminAction(s,{action:'advance'});adminAction(s,{action:'advance'});assert.equal(s.round,2);adminAction(s,{action:'advance'});assert.equal(s.round,3);assert.equal(eligible(s).length,0);
- assert.throws(()=>submit(s,{...input('C'),round:1},'c'),/切り替わり/);assert.throws(()=>adminAction(s,{action:'round'}),/自動/);
+ assert.throws(()=>submit(s,{...input('C','曲C','歌手'),round:1},'c'),/切り替わり/);assert.throws(()=>adminAction(s,{action:'round'}),/自動/);
 });
 test('歌唱済みと同曲の予約は当日歌わず、配信を変えると残りだけ復帰',()=>{
  const s=state();submit(s,{...input('A'),round:1},'a');submit(s,{...input('B'),round:2},'b');adminAction(s,{action:'advance'});adminAction(s,{action:'advance'});assert.equal(s.entries[1].status,'deferred');assert.equal(eligible(s).length,0);
@@ -217,13 +217,23 @@ test('山P関連グループ・別名と旧データも同じ枠として扱う'
  assert.equal(eligible(s,'yamapi').length,6);assert.equal(eligible(s,'other').length,0);
  submit(s,input('同名','曲','別歌手'),'other');assert.equal(eligible(s,'other').length,1);
 });
-test('山P枠を処理し終えても他枠が残れば次の回に進まず抽選対象も混ざらない',()=>{
- const s=state();submit(s,input('A'),'y');submit(s,input('B','別曲','別歌手'),'o');submit(s,{...input('C','予約曲','別歌手'),round:2},'next');
- adminAction(s,{action:'advance',category:'yamapi'});assert.equal(s.current,s.entries[0].id);
- adminAction(s,{action:'advance',category:'yamapi'});assert.equal(s.round,1);assert.equal(s.entries[0].status,'done');assert.equal(s.entries[1].status,'pending');
- assert.throws(()=>adminAction(s,{action:'draw',category:'yamapi'}),/ありません/);assert.equal(s.round,1);
- adminAction(s,{action:'advance',category:'other'});assert.equal(s.current,s.entries[1].id);adminAction(s,{action:'advance',category:'other'});assert.equal(s.round,2);assert.equal(s.current,s.entries[2].id);
- adminAction(s,{action:'undo'});assert.equal(s.round,1);assert.equal(s.entries[1].status,'selected');assert.equal(s.entries[2].status,'pending');
+test('カテゴリ別に予約を繰り上げ、両方の抽選に各カテゴリの現在枠を含める',()=>{
+ const s=state();
+ const yamapi=submit(s,input('A'),'y');
+ const other=submit(s,input('B','別曲','別歌手'),'o');
+ const yamapiNext=submit(s,{...input('C','山Pの予約曲'),round:2},'yn');
+ const otherNext=submit(s,{...input('D','予約曲','別歌手'),round:2},'on');
+ adminAction(s,{action:'advance',category:'yamapi'});
+ assert.equal(s.current,yamapi.id);
+ adminAction(s,{action:'done'});
+ assert.deepEqual(s.rounds,{yamapi:2,other:1});
+ assert.deepEqual(eligible(s,'yamapi').map(e=>e.id),[yamapiNext.id]);
+ assert.deepEqual(eligible(s,'other').map(e=>e.id),[other.id]);
+ assert.deepEqual(eligible(s,'all').map(e=>e.id),[other.id,yamapiNext.id]);
+ assert.equal(otherNext.status,'pending');
+ adminAction(s,{action:'undo'});
+ assert.deepEqual(s.rounds,{yamapi:1,other:1});
+ assert.equal(s.entries.find(e=>e.id===yamapi.id).status,'selected');
 });
 test('両方の抽選は両カテゴリを対象にし不正な対象は拒否する',()=>{
  const s=state();submit(s,input('A'),'y');submit(s,input('B','別曲','別歌手'),'o');assert.equal(eligible(s).length,2);
@@ -628,6 +638,7 @@ test('処理済みの古い履歴は受付から分離し、同じ日付でも�
       s.entries.push({...pending, id:'archived-' + i, name:'履歴の持ち主', song:'曲' + i,
         status:'done', accountId:i === 23 ? 'private-account' : null});
     }
+    s.rounds.yamapi++;
     s.round++;
   });
   await mutate(e, () => {});

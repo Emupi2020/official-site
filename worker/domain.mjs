@@ -1,4 +1,4 @@
-import { categoryOf, classifyArtist, categoryLabel } from '../request/categories.mjs';
+import { categoryOf, classifyArtist, categoryLabel, requestCategories, roundFor } from '../request/categories.mjs';
 import { catalog } from '../request/catalog.mjs';
 
 export class Problem extends Error {
@@ -18,11 +18,11 @@ export function songIdentity(artist, song, custom = []) {
   const item = [...catalog, ...custom].find(c => [c.artist, ...(c.artistAliases || [])].some(v => normalize(v) === a) && [c.song, ...(c.aliases || [])].some(v => normalize(v) === s));
   return item ? `${normalize(item.artist)}:${normalize(item.song)}` : `${a}:${s}`;
 }
-// DREAMING currently has no backing tracks available for the stream.
+// Songs without backing tracks available for the stream.
 const noAudioSongs = new Set([
   'DREAMING', 'One More Dance', 'あの夜', '消えないで', 'SURVIVE', '愛してると言うほど',
   'Perfect Storm', 'Perfect Storm (feat. TAEHYUN of TOMORROW X TOGETHER)',
-  'The Artist', '声', '声 (feat. JUNGWON of ENHYPEN)'
+  '声', '声 (feat. JUNGWON of ENHYPEN)'
 ].map(song => songIdentity('山下智久', song)));
 const noAudioMessage = 'この曲は音源がないため歌えません。';
 function checkSongRequestable(songKey) {
@@ -66,14 +66,23 @@ function drawBlock(state, entry) {
   return null;
 }
 export function eligible(state, category = 'all') {
-  return state.entries.filter(entry => entry.status === 'pending' && entry.round <= state.round
+  return state.entries.filter(entry => entry.status === 'pending' && entry.round <= roundFor(state, categoryOf(entry))
     && (category === 'all' || categoryOf(entry) === category) && !drawBlock(state, entry));
 }
-// Complete a round only after every active request has been handled.
-function finishRounds(state, undoable = true) {
-  const from = state.round;
-  while (!eligible(state).length && !state.entries.some(e => e.round <= state.round && e.status === 'selected') && state.entries.some(e => e.round === state.round)) state.round++;
-  if (state.round !== from) {
+// Each category advances after its eligible songs and selected song are handled.
+export function finishRounds(state, undoable = true) {
+  const from = Object.fromEntries(requestCategories.map(category => [category, roundFor(state, category)]));
+  state.rounds = {...from};
+  for (const category of requestCategories) {
+    const entries = state.entries.filter(entry => categoryOf(entry) === category);
+    while (!eligible(state, category).length
+      && !entries.some(entry => entry.round <= state.rounds[category] && entry.status === 'selected')
+      && entries.some(entry => entry.round === state.rounds[category])) {
+      state.rounds[category]++;
+    }
+  }
+  state.round = Math.max(...Object.values(state.rounds));
+  if (requestCategories.some(category => state.rounds[category] !== from[category])) {
     if (undoable && state.undo) state.undo = { type:'roundAdvance', from, action:state.undo };
     else state.undo = null;
   }
@@ -142,21 +151,21 @@ function playedForRound(state, current) {
       }
     }
     if (entry) recorded.add(entry.id);
-    if ((item.round ?? entry?.round) === state.round) {
+    if ((item.round ?? entry?.round) === roundFor(state, categoryOf(item))) {
       played.push({ song:item.song, artist:item.artist, performedAt:item.performedAt });
     }
   }
   for (const entry of completed) {
-    if (entry.round === state.round && !recorded.has(entry.id)) {
+    if (entry.round === roundFor(state, categoryOf(entry)) && !recorded.has(entry.id)) {
       played.push({ song:entry.song, artist:entry.artist, performedAt:entry.revealedAt ?? null });
     }
   }
   for (const entry of state.entries) {
-    if (entry.round === state.round && entry.status === 'challenged') {
+    if (entry.round === roundFor(state, categoryOf(entry)) && entry.status === 'challenged') {
       played.push({ song:entry.song, artist:entry.artist, performedAt:entry.revealedAt ?? entry.drawnAt ?? null, status:'challenged' });
     }
   }
-  if (current?.status === 'selected' && current.round === state.round && current.revealedAt) {
+  if (current?.status === 'selected' && current.round === roundFor(state, categoryOf(current)) && current.revealedAt) {
     played.push({ song:current.song, artist:current.artist, performedAt:current.revealedAt });
   }
   return played.sort((a, b) => (a.performedAt ?? 0) - (b.performedAt ?? 0));
@@ -172,7 +181,7 @@ export function publicState(state) {
   if (current?.status === 'selected' && current.revealedAt) {
     played.push({ song: current.song, artist: current.artist, performedAt: current.revealedAt });
   }
-  return { round: state.round, session: state.session, open: true, nextRound: state.round + 1, reserved: state.entries.filter(e => e.round === state.round + 1 && !['done','removed','skipped','challenged'].includes(e.status)).length, remaining: eligible(state).length, candidates: eligible(state).map(e => ({ song: e.song })), played, roundPlayed:playedForRound(state, current), result: current ? { id: current.id, song: current.song, artist: current.artist, status: current.status, drawnAt: current.drawnAt } : null };
+  return { round: state.round, rounds: state.rounds, session: state.session, open: true, nextRound: state.round + 1, reserved: state.entries.filter(e => e.round === roundFor(state, categoryOf(e)) + 1 && !['done','removed','skipped','challenged'].includes(e.status)).length, remaining: eligible(state).length, candidates: eligible(state).map(e => ({ song: e.song })), played, roundPlayed:playedForRound(state, current), result: current ? { id: current.id, song: current.song, artist: current.artist, status: current.status, drawnAt: current.drawnAt } : null };
 }
 export function ownRequests(state, hashes) {
   const allowed = new Set(hashes);
@@ -186,13 +195,13 @@ export function requestsByName(state, name) {
   const key = nameKey(text(name, 'Pocochaの名前', 50));
   const entries = state.entries.filter(entry => !entry.encoreOf && nameKey(entry.name) === key)
     .map(entry => listenerRequest(state, entry));
-  const occupiedSlots = state.entries.filter(entry => [state.round, state.round + 1].includes(entry.round)
+  const occupiedSlots = state.entries.filter(entry => [0, 1].includes(entry.round - roundFor(state, categoryOf(entry)))
     && entry.usedNames.includes(key))
     .map(entry => ({round:entry.round, category:categoryOf(entry)}));
-  return {entries, occupiedSlots, round:state.round};
+  return {entries, occupiedSlots, round:state.round, rounds:state.rounds};
 }
 export function canRename(state, entry) {
-  return [state.round, state.round + 1].includes(entry.round) && ['pending', 'deferred'].includes(entry.status);
+  return [0, 1].includes(entry.round - roundFor(state, categoryOf(entry))) && ['pending', 'deferred'].includes(entry.status);
 }
 function canEditSong(state, entry) {
   return canRename(state, entry) && (entry.status === 'pending' || !entry.drawnAt);
@@ -214,17 +223,18 @@ export function accountRequests(state, accountId) {
   return {
     name: entries.at(-1)?.name || '',
     entries: entries.map(entry => listenerRequest(state, entry)),
-    receipts: entries.filter(entry => entry.round === state.round || entry.round === state.round + 1)
+    receipts: entries.filter(entry => [0, 1].includes(entry.round - roundFor(state, categoryOf(entry))))
       .map(entry => listenerReceipt(state, entry, true))
   };
 }
 export function submit(state, input, tokenHash, now = Date.now(), accountId = null) {
-  const round = input.round === undefined ? state.round : input.round;
-  if (!Number.isInteger(round) || ![state.round, state.round+1].includes(round)) throw new Problem('受付回が切り替わりました。画面を更新して選び直してください。',409);
   const name = text(input.name, 'Pocochaの名前', 50), artist = text(input.artist, 'アーティスト名'), song = text(input.song, '曲名');
   const key = nameKey(name), category = classifyArtist(artist);
   if (input.category !== undefined && input.category !== category) throw new Problem('アーティスト名に合うカテゴリを選んでください。');
-  const roundLabel = round === state.round ? '今の抽選枠' : '次の抽選枠';
+  const currentRound = roundFor(state, category);
+  const round = input.round === undefined ? currentRound : input.round;
+  if (!Number.isInteger(round) || ![currentRound, currentRound + 1].includes(round)) throw new Problem('受付回が切り替わりました。画面を更新して選び直してください。',409);
+  const roundLabel = round === currentRound ? '今の抽選枠' : '次の抽選枠';
   if (state.entries.some(e => categoryOf(e) === category && e.round === round && (e.tokenHash === tokenHash || (accountId && e.accountId === accountId)))) {
     throw new Problem(`${roundLabel}の「${categoryLabel(category)}」はリクエスト済みです。`, 409, 'duplicate_request');
   }
@@ -292,7 +302,7 @@ function sameListener(left, right) {
     || left.usedNames.some(name => right.usedNames.includes(name));
 }
 function destinationConflict(state, entry, input) {
-  const conflicts = state.entries.filter(item => item !== entry && !item.encoreOf && item.round === state.round
+  const conflicts = state.entries.filter(item => item !== entry && !item.encoreOf && item.round === roundFor(state, categoryOf(entry))
     && categoryOf(item) === categoryOf(entry) && ['pending','selected','deferred'].includes(item.status) && sameListener(entry, item));
   if (!conflicts.length) return null;
   const [conflict] = conflicts;
@@ -304,7 +314,7 @@ function destinationConflict(state, entry, input) {
 }
 function queueForThisDraw(state, entry, replaced) {
   if (replaced) replaced.status = 'removed';
-  entry.round = state.round;
+  entry.round = roundFor(state, categoryOf(entry));
   entry.status = 'pending';
   entry.deferReason = null;
   delete entry.revealedAt;
@@ -462,7 +472,9 @@ function applyAdminAction(state, input, now = Date.now()) {
       const u = state.undo;
       if (!u) throw new Problem('戻せる操作がありません。', 409);
       if (u.type === 'roundAdvance') {
-        state.round = u.from; state.undo = u.action; applyAdminAction(state,{action:'undo'}); break;
+        state.rounds = typeof u.from === 'number' ? {yamapi:u.from, other:u.from} : u.from;
+        state.round = Math.max(...Object.values(state.rounds));
+        state.undo = u.action; applyAdminAction(state,{action:'undo'}); break;
       }
       if (u.type === 'autoDraw') {
         state.undo = u.completed;
@@ -610,7 +622,7 @@ function applyAdminAction(state, input, now = Date.now()) {
     case 'restoreRequest': {
       const entry = byId(state, input.id);
       const moving = input.action === 'bringForward';
-      const allowed = moving ? entry.status === 'pending' && entry.round === state.round + 1
+      const allowed = moving ? entry.status === 'pending' && entry.round === roundFor(state, categoryOf(entry)) + 1
         : ['deferred','skipped','removed','challenged'].includes(entry.status);
       if (!allowed) throw new Problem('リクエストの状態が変わりました。', 409);
       const replaced = destinationConflict(state, entry, input);
@@ -715,7 +727,7 @@ function applyAdminAction(state, input, now = Date.now()) {
       const id = crypto.randomUUID();
       rememberQueueChange(state, []).addedId = id;
       state.entries.push({ id, encoreOf:entry.id, name:entry.name, usedNames:[], artist:entry.artist, song:entry.song,
-        songKey:entry.songKey, category:categoryOf(entry), round:state.round, status:'pending', deferReason:null,
+        songKey:entry.songKey, category:categoryOf(entry), round:roundFor(state, categoryOf(entry)), status:'pending', deferReason:null,
         allowRepeat:true, retryHeld:true, createdAt:Date.now() });
       break;
     }

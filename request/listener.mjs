@@ -1,6 +1,6 @@
 import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=hangul';
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
-import { classifyArtist, categoryLabel } from './categories.mjs';
+import { classifyArtist, categoryLabel, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
 import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=challenge-songs';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
@@ -1021,7 +1021,7 @@ function renderHistory(myRequests){
  const list = $('my-history-list');
  list.replaceChildren();
  list.setAttribute('aria-busy', String(Boolean(current?.loading)));
- for(const entry of [...myRequests].reverse())historyRow(list,entry.song,entry.artist,`${t(categoryLabel(entry.category))} · ${entry.round>state.round?t('次の抽選枠への予約'):entry.round===state.round?t('今の抽選枠'):t('過去のリクエスト')}${entry.status!=='done'&&entry.playedThisSession? ' · ' + t('同じ曲はこの配信で歌唱済み') : ''}`,entry.createdAt, entry.category, requestStatusKey(entry, entry.round > state.round));
+ for(const entry of [...myRequests].reverse())historyRow(list,entry.song,entry.artist,`${t(categoryLabel(entry.category))} · ${entry.round>roundFor(state, entry.category)?t('次の抽選枠への予約'):entry.round===roundFor(state, entry.category)?t('今の抽選枠'):t('過去のリクエスト')}${entry.status!=='done'&&entry.playedThisSession? ' · ' + t('同じ曲はこの配信で歌唱済み') : ''}`,entry.createdAt, entry.category, requestStatusKey(entry, entry.round > state.round));
  if (current?.loading) appendLoadingRows(list, myRequests.length ? 2 : 3);
 }
 function renderPlayed(played) {
@@ -1220,7 +1220,7 @@ async function refreshPlayed() {
 async function refresh({useAccountName = false} = {}){
  const version = ++refreshVersion;
  const [next, nextAccount] = await Promise.all([readPublicState(), api('/api/listener-account')]);
- const keys=[...new Set(slots.map(slot=>{const round=next.round+Number(slot.reserved);return tokens[`${round}:${slot.category}`]||tokens[round];}).filter(Boolean))];
+ const keys=[...new Set(slots.map(slot=>{const round=roundFor(next, slot.category)+Number(slot.reserved);return tokens[`${round}:${slot.category}`]||tokens[round];}).filter(Boolean))];
  const savedTokens=Object.values(tokens).slice(-100);
  const [owned, history] = await Promise.all([
   Promise.all(keys.map(async token => [token, (await api('/api/mine', {token})).entry])),
@@ -1260,13 +1260,13 @@ async function refreshNameRequests(reportError = false) {
  const version = ++lookupVersion;
  if (!name) return;
  try {
-  const {entries, occupiedSlots, round} = await api('/api/requests-by-name', {method:'POST', data:{name}});
+  const {entries, occupiedSlots, round, rounds} = await api('/api/requests-by-name', {method:'POST', data:{name}});
   if (version !== lookupVersion || name !== lookupName()) return;
   loadedName = name;
   namedRequests = entries;
-  if (occupiedSlots && state?.round === round) {
+  if (occupiedSlots && state && slots.every(slot => roundFor(state, slot.category) === roundFor({round, rounds}, slot.category))) {
    const occupied = new Set(occupiedSlots.map(({round, category}) => duplicateKey(round, category, name)));
-   const available = new Set(slots.map(slot => duplicateKey(state.round + Number(slot.reserved), slot.category, name))
+   const available = new Set(slots.map(slot => duplicateKey(roundFor(state, slot.category) + Number(slot.reserved), slot.category, name))
     .filter(key => !occupied.has(key)));
    for (const slot of slots) if (available.has(slot.rejectedSubmission?.key)) slot.rejectedSubmission = null;
    const remaining = confirmedDuplicates.filter(key => !available.has(key));
@@ -1284,7 +1284,7 @@ async function refreshNameRequests(reportError = false) {
 function renderRequests() {
  const restored = loadedName === lookupName() ? namedRequests : [];
  for(const slot of slots){
-  slot.round = state.round + Number(slot.reserved);
+  slot.round = roundFor(state, slot.category) + Number(slot.reserved);
   const token = tokens[`${slot.round}:${slot.category}`] || tokens[slot.round];
   const entry = receipts.get(token);
   const matches = candidate => candidate && candidate.round === slot.round && (candidate.category || classifyArtist(candidate.artist)) === slot.category;

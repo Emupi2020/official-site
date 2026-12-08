@@ -1,5 +1,5 @@
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
-import { categoryOf } from './categories.mjs';
+import { categoryOf, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet } from './common.mjs?admin=request-exceptions';
 import { setWheel, spin, settle } from './wheel.mjs?spin=natural-stop';
 import { prepareRouletteSound, startDrumRoll, playWinnerSound } from './roulette-sound.mjs?audio=silent-mode-playback';
@@ -148,10 +148,10 @@ function queueChoices(entry) {
   } });
   if (entry.status === 'pending') {
     const choices = [{label:'リクエストを変更', handler:() => editRequest(entry)}];
-    if (entry.round > state.round) choices.push(command('今の抽選枠の抽選に入れる', 'bringForward'));
+    if (entry.round > roundFor(state, categoryOf(entry))) choices.push(command('今の抽選枠の抽選に入れる', 'bringForward'));
     else choices.push(command('今回だけ一時保留', 'hold'));
     choices.push(command('次の配信に持ち越す', 'defer'));
-    if (entry.round <= state.round && !state.entries.some(item => item.id === state.current && item.status === 'selected')) {
+    if (entry.round <= roundFor(state, categoryOf(entry)) && !state.entries.some(item => item.id === state.current && item.status === 'selected')) {
       choices.push(command('この曲を手動で選ぶ', 'selectSong', 'ルーレットを回さず、この曲を選びますか？'));
     }
     choices.push({...command('取り下げる', 'remove', 'このリクエストを取り下げますか？'), className:'danger'});
@@ -264,9 +264,9 @@ function lock(value) {
   if (spinDuration) spinDuration.disabled = value;
   winnerSound.disabled = value;
 }
-const poolFor = ({ entries, round, sung = [], held = [] }) => entries.filter(entry =>
-  entry.status === 'pending' && entry.round <= round && (drawCategory === 'all' || categoryOf(entry) === drawCategory)
-    && (!sung.includes(entry.songKey) || entry.allowRepeat) && (!held.includes(entry.songKey) || entry.retryHeld)
+const poolFor = state => state.entries.filter(entry =>
+  entry.status === 'pending' && entry.round <= roundFor(state, categoryOf(entry)) && (drawCategory === 'all' || categoryOf(entry) === drawCategory)
+    && (!state.sung?.includes(entry.songKey) || entry.allowRepeat) && (!state.held?.includes(entry.songKey) || entry.retryHeld)
 );
 function renderChallenges() {
   const list = $('admin-challenge-list');
@@ -284,36 +284,53 @@ function renderChallenges() {
     list.append(row);
   }
 }
-const requestRoundTabs = [...document.querySelectorAll('[data-request-round]')];
-let requestRound = 'current';
-for (const tab of requestRoundTabs) {
-  tab.onclick = () => {
-    requestRound = tab.dataset.requestRound;
-    for (const item of requestRoundTabs) {
+const roundTabs = [...document.querySelectorAll('[data-request-round]')];
+for (const tab of roundTabs) {
+  tab.addEventListener('click', () => {
+    for (const item of roundTabs) {
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected));
       item.tabIndex = selected ? 0 : -1;
+      $(item.getAttribute('aria-controls')).hidden = !selected;
     }
-    $('requests-round-panel').setAttribute('aria-labelledby', tab.id);
-    if (state) render();
-  };
-  tab.onkeydown = event => {
-    const index = ['ArrowLeft', 'ArrowRight'].includes(event.key) ? 1 - requestRoundTabs.indexOf(tab)
+  });
+  tab.addEventListener('keydown', event => {
+    const index = ['ArrowLeft', 'ArrowRight'].includes(event.key) ? 1 - roundTabs.indexOf(tab)
       : event.key === 'Home' ? 0 : event.key === 'End' ? 1 : -1;
     if (index < 0) return;
     event.preventDefault();
-    requestRoundTabs[index].focus();
-    requestRoundTabs[index].click();
-  };
+    roundTabs[index].focus();
+    roundTabs[index].click();
+  });
 }
+const requestCategoryButtons = [...document.querySelectorAll('[data-request-category]')];
+let requestCategory = 'all';
+for (const button of requestCategoryButtons) {
+  button.addEventListener('click', () => {
+    requestCategory = button.dataset.requestCategory;
+    for (const option of requestCategoryButtons) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    render();
+  });
+}
+
+const processedToggle = $('processed-requests-toggle');
+const processedPanel = $('processed-requests');
+processedToggle.addEventListener('click', () => {
+  processedPanel.hidden = !processedPanel.hidden;
+  processedToggle.setAttribute('aria-expanded', String(!processedPanel.hidden));
+  processedToggle.textContent = processedPanel.hidden ? '処理済み ›' : '処理済みを閉じる';
+});
+
 function render() {
   if (adminView === 'challenges') renderChallenges();
   if(!state)return;
-  $('round').textContent=`第${state.round}回`;$('status').textContent='受付中';
-  const pending=state.entries.filter(e=>e.status==='pending'&&e.round<=state.round).length;
+  $('round').textContent=`山P 第${roundFor(state, 'yamapi')}回 · それ以外 第${roundFor(state, 'other')}回`;$('status').textContent='受付中';
+  const pending=state.entries.filter(e=>e.status==='pending'&&e.round<=roundFor(state, categoryOf(e))).length;
   const deferred=state.entries.filter(e=>e.status==='deferred'&&e.deferReason!=='temporary').length;
   const held=state.entries.filter(e=>e.status==='deferred'&&e.deferReason==='temporary').length;
-  const reserved=state.entries.filter(e=>e.round===state.round+1&&!['done','removed','skipped'].includes(e.status)).length;
+  const reserved=state.entries.filter(e=>e.round===roundFor(state, categoryOf(e))+1&&!['done','removed','skipped'].includes(e.status)).length;
   $('counts').textContent=`残り ${pending}件 · 次の抽選枠への予約 ${reserved}件 · 次の配信に持ち越し ${deferred}件${held ? ' · 一時保留 '+held+'件' : ''}`;
   const current=state.entries.find(e=>e.id===state.current);
   renderRoulette(current);
@@ -331,9 +348,9 @@ function render() {
   if(!current){$('result-name').textContent='';$('selected-song').textContent='';$('selected-artist').textContent='';}
   if(current){$('selected-song').textContent=current.song;$('selected-artist').textContent=current.artist;$('result-song').textContent=current.song;$('result-artist').textContent=current.artist;$('result-name').textContent=`${current.name} さん`;}
   if (!selected && !$('cant-sing-dialog').hasAttribute('data-correction')) $('cant-sing-dialog').close('cancel');
-  const tables = { yamapi: $('entries-yamapi'), other: $('entries-other') };
+  const tables = { current: $('entries-current'), next: $('entries-next') };
   const processed = $('entries-processed');
-  processed?.replaceChildren();
+  processed.replaceChildren();
   for (const table of Object.values(tables)) table.replaceChildren();
   const performances = new Map(state.history.filter(item => item.requestId).map(item => [item.requestId, item.performedAt]));
   const processedAt = entry => entry.processedAt ?? entry.unavailableAt ?? performances.get(entry.id)
@@ -346,29 +363,32 @@ function render() {
   const counts = {current:0, next:0};
   for (const e of entries) {
     const active = e.status === 'pending' || e.status === 'selected';
-    const round = e.round > state.round ? 'next' : 'current';
+    const round = e.round > roundFor(state, categoryOf(e)) ? 'next' : 'current';
     if (active) {
       counts[round]++;
-      if (round !== requestRound) continue;
+      if (requestCategory !== 'all' && requestCategory !== categoryOf(e)) continue;
     }
     const row=node('tr','','request-row'), songCell=node('td'),nameCell=node('td',e.name),statusCell=node('td'),actionCell=node('td');
     songCell.append(node('div',e.song,'entry-title'),node('div',e.artist,'small muted'));
     statusCell.append(node('span',({pending:'抽選待ち',selected:'選択中',done:'歌唱済み',challenged:'チャレンジした',deferred:e.deferReason==='temporary'?'一時保留':'持ち越し',skipped:'見送り',removed:'取り下げ'})[e.status]||e.status,'entry-status'),node('div',`第${e.round}回`,'small muted'));
-    if(e.round>state.round)statusCell.prepend(node('div','予約','entry-status'));
+    if(e.round > roundFor(state, categoryOf(e)))statusCell.prepend(node('div','予約','entry-status'));
     if(e.encoreOf)statusCell.prepend(node('div','再演用','entry-status'));
     row.append(songCell,nameCell,statusCell,actionCell);
     const record=state.unknown?.[e.songKey];
     if(record){const reasons=record.reasons||{unknown:record.at};songCell.append(node('p',Object.entries(reasons).map(([reason,at])=>`${reason==='no_audio'?'音源なし':'知らない'} · ${new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(at)}`).join(' ／ '),'small muted'));}
     const choices = rowChoices(e);
     if (choices.length) actionCell.append(requestActionsButton(e, choices));
-    const table = !active && processed ? processed : tables[categoryOf(e)];
+    const table = active ? tables[round] : processed;
     table.append(row);
   }
-  for (const tab of requestRoundTabs) tab.querySelector('span').textContent = counts[tab.dataset.requestRound] + '件';
-  if (processed) $('processed-requests').hidden = !processed.rows.length;
-  for (const table of Object.values(tables)) {
+  processedToggle.hidden = !processed.rows.length;
+  if (processedToggle.hidden && !processedPanel.hidden) processedToggle.click();
+  for (const [round, table] of Object.entries(tables)) {
+    $('requests-' + round + '-count').textContent = counts[round] + '件';
     if (table.rows.length) continue;
-    const row = node('tr'), cell = node('td', requestRound === 'next' ? '予約はありません。' : '抽選待ち・選択中のリクエストはありません。', 'empty-requests');
+    const message = requestCategory !== 'all' ? 'このカテゴリのリクエストはありません。'
+      : round === 'next' ? '予約はありません。' : '抽選待ち・選択中のリクエストはありません。';
+    const row = node('tr'), cell = node('td', message, 'empty-requests');
     cell.colSpan = 4;
     row.append(cell);
     table.append(row);

@@ -3,3 +3,6 @@ const yamapiArtists = new Set(['山下智久','山P','山ピー','やまぴー',
 export const classifyArtist = artist => yamapiArtists.has(normalize(artist)) ? 'yamapi' : 'other';
 export const categoryOf = entry => classifyArtist(entry.artist);
 export const categoryLabel = category => category==='yamapi'?'山Pの歌まね':'それ以外の歌まね';
+
+export const requestCategories = ['yamapi', 'other'];
+export const roundFor = (state, category) => state.rounds?.[category] ?? state.round;

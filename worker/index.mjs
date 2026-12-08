@@ -1,9 +1,9 @@
-import { initialState, publicState, playableSongs, ownRequests, requestsByName, receipt, listenerReceipt, listenerRequest, accountRequests, submit, rename, canRename, editSong, adminAction, songStatus, activeChallengeSongs, seedChallengeSongs, hasRecentPerformance, nameKey, text, Problem, prune, rolloverSession } from './domain.mjs';
+import { initialState, publicState, playableSongs, ownRequests, requestsByName, receipt, listenerReceipt, listenerRequest, accountRequests, submit, rename, canRename, editSong, adminAction, songStatus, activeChallengeSongs, seedChallengeSongs, finishRounds, hasRecentPerformance, nameKey, text, Problem, prune, rolloverSession } from './domain.mjs';
 import { hash, isAdmin, auth } from './auth.mjs';
 import { isOfficialSiteRequest, lineAuth, lineEnabled, listenerId, listenerSession } from './line-login.mjs';
 import { passcodeAuth, passcodeAccount, passcodeAccountId, passcodeRequiredMessage, preparePasscodeRename } from './passcode.mjs';
 import { catalog } from '../request/catalog.mjs';
-import { categoryOf } from '../request/categories.mjs';
+import { categoryOf, roundFor } from '../request/categories.mjs';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const stateConflict = () => new Problem('アクセスが重なりました。少し待ってもう一度お試しください。', 409);
@@ -34,7 +34,7 @@ async function saveState(env, revision, state, metadata) {
   const cutoff = Date.now() - state.retentionDays * 86400000;
   // Keep finished requests in the live state during the existing admin correction window.
   const undo = JSON.stringify(state.undo);
-  const expired = state.entries.filter(entry => entry.createdAt < cutoff && entry.round < state.round
+  const expired = state.entries.filter(entry => entry.createdAt < cutoff && entry.round < roundFor(state, categoryOf(entry))
     && !undo?.includes(JSON.stringify(entry.id))
     && ['done', 'removed', 'skipped', 'challenged'].includes(entry.status));
   const { repertoire = [], suggestions, unknown, ...liveState } = state;
@@ -96,6 +96,7 @@ export async function read(env, now = Date.now()) {
       const {results} = await env.DB.prepare(`SELECT DISTINCT json_extract(entry, '$.artist') AS artist, json_extract(entry, '$.song') AS song FROM request_history WHERE json_extract(entry, '$.status') = 'challenged'`).all();
       seedChallengeSongs(state, results.map(song => ({...song, status:'challenged'})));
     }
+    if (!state.rounds) finishRounds(state);
     if (!rolloverSession(state, now) && !legacy) return { revision:row.revision, state, metadata };
     const saved = await saveState(env, row.revision, state, metadata);
     if (saved) continue;
