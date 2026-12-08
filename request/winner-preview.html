@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>当選表示のテスト | 歌まねリクエスト</title>
-<link rel="stylesheet" href="./style.css?entry=winner-reveal-slower">
+<link rel="stylesheet" href="./style.css?entry=winner-type-layer">
 </head>
 <body class="listener-layout winner-preview">
 <header>歌まねリクエスト β版</header>
@@ -13,8 +13,11 @@
 <h1 id="request-title" tabindex="-1">リクエストはこちらから</h1>
 <dialog id="request-winner" class="request-winner" aria-labelledby="request-winner-title">
   <button id="request-winner-close" class="request-winner-close" type="button" aria-label="閉じる"></button>
-  <h2 id="request-winner-title" tabindex="-1" autofocus>あなたのリクエストが当選！</h2>
-  <div id="request-winner-art"><img class="request-winner-cover" src="./yamapi-white-large.png" alt="" width="132" height="132"></div>
+  <h2 id="request-winner-title" tabindex="-1" autofocus>リクエスト当選</h2>
+  <div class="request-winner-stage">
+    <span class="request-winner-word" aria-hidden="true">WINNER</span>
+    <div id="request-winner-art"><img class="request-winner-cover" src="./yamapi-white-large.png" alt="" width="132" height="132"></div>
+  </div>
   <p id="request-winner-song">Reason</p>
   <p id="request-winner-artist">山下智久</p>
 </dialog>

@@ -998,7 +998,7 @@ dialog.request-winner[open] {
   font-size: clamp(19px, 5vw, 28px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .request-winner[open] #request-winner-art {
+  .request-winner[open] .request-winner-stage {
     animation: winner-cover-enter 700ms cubic-bezier(.15, .8, .25, 1) both;
   }
   .request-winner[open] :is(#request-winner-song, #request-winner-artist) {
@@ -1061,6 +1061,29 @@ dialog.request-winner[open] {
 }
 .request-winner-close::before { transform: rotate(45deg); }
 .request-winner-close::after { transform: rotate(-45deg); }
+.request-winner-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 580px;
+  padding-block-start: clamp(28px, 8vw, 60px);
+}
+.request-winner-word {
+  position: absolute;
+  z-index: -1;
+  top: clamp(8px, 2.5vw, 15px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: light-dark(#f1bcc4, #823047);
+  font-size: clamp(48px, 15vw, 106px);
+  font-weight: 800;
+  line-height: .92;
+  letter-spacing: -.075em;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .request-winner-cover {
   display: block;
   width: min(70vw, 42dvh, 320px);
