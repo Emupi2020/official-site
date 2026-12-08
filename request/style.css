@@ -992,7 +992,18 @@ dialog.request-winner[open] {
   align-items: center;
   justify-content: safe center;
 }
-.request-winner h2 { margin: 0 0 22px; color: light-dark(#0063c6, #73b7ff); font-size: clamp(19px, 5vw, 28px); }
+.request-winner h2 {
+  margin: 0 0 22px;
+  color: light-dark(#b82030, #ff818a);
+  font-size: clamp(19px, 5vw, 28px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .request-winner[open] h2 { animation: winner-heading-pulse 1.4s ease-in-out 3; }
+}
+@keyframes winner-heading-pulse {
+  0%, 100% { color: light-dark(#b82030, #ff818a); }
+  50% { color: light-dark(#cf414c, #ffadb3); }
+}
 .request-winner h2:focus { outline: none; }
 .request-winner .request-winner-close {
   position: absolute;
