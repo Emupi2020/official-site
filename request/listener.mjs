@@ -2,7 +2,7 @@ import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { classifyArtist, categoryLabel, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
-import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=roulette-songs';
+import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=round-song-categories';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
@@ -1024,16 +1024,17 @@ function renderHistory(myRequests){
  for(const entry of [...myRequests].reverse())historyRow(list,entry.song,entry.artist,`${t(categoryLabel(entry.category))} · ${entry.round>roundFor(state, entry.category)?t('次の抽選枠への予約'):entry.round===roundFor(state, entry.category)?t('今の抽選枠'):t('過去のリクエスト')}${entry.status!=='done'&&entry.playedThisSession? ' · ' + t('同じ曲はこの配信で歌唱済み') : ''}`,entry.createdAt, entry.category, requestStatusKey(entry, entry.round > state.round));
  if (current?.loading) appendLoadingRows(list, myRequests.length ? 2 : 3);
 }
-function renderRoundSongCount(total, menuCount, count) {
+function renderRoundSongCount(total, menuCount, count, allCount) {
  total.textContent = totalTracks(count);
  total.hidden = false;
- menuCount.textContent = count ? count + (korean ? '곡' : '曲') : '';
+ menuCount.textContent = allCount ? allCount + (korean ? '곡' : '曲') : '';
 }
 function renderPlayed(played) {
- renderRoundSongCount($('played-total'), $('played-count'), played.length);
- $('played-empty').hidden = played.length > 0;
+ const songs = categorySongs(playedHistory, played);
+ renderRoundSongCount($('played-total'), $('played-count'), songs.length, played.length);
+ $('played-empty').hidden = songs.length > 0;
  $('played-list').replaceChildren();
- for (const entry of [...played].reverse()) {
+ for (const entry of songs.reverse()) {
   const challenged = entry.status === 'challenged';
   const label = challenged || entry.performedAt ? '' : (korean ? '노래 완료' : '歌唱済み');
   historyRow($('played-list'), entry.song, entry.artist, label, entry.performedAt,
@@ -1207,21 +1208,40 @@ async function refreshPlayable() {
 const playedHistory = $('played-history');
 const rouletteSongs = $('roulette-songs');
 let rouletteSongsLoaded = false;
+let publicSongLists;
+function categorySongs(panel, songs) {
+ const category = panel.querySelector('[data-round-song-category][aria-pressed="true"]').dataset.roundSongCategory;
+ return songs.filter(song => classifyArtist(song.artist) === category);
+}
+function renderPublicSongLists() {
+ const {roundPlayed, played, candidates = []} = publicSongLists;
+ renderPlayed(roundPlayed ?? played ?? []);
+ const list = $('roulette-song-list');
+ const songs = categorySongs(rouletteSongs, candidates);
+ const status = $('roulette-songs-status');
+ list.replaceChildren();
+ for (const {song, artist} of songs) historyRow(list, song, artist);
+ renderRoundSongCount($('roulette-songs-total'), $('roulette-songs-count'), songs.length, candidates.length);
+ status.textContent = t('今ルーレットに入っている曲はありません。');
+ status.hidden = songs.length > 0;
+}
+for (const panel of [playedHistory, rouletteSongs]) {
+ const tabs = [...panel.querySelectorAll('[data-round-song-category]')];
+ for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+   for (const option of tabs) option.setAttribute('aria-pressed', String(option === tab));
+   if (publicSongLists) renderPublicSongLists();
+  });
+ }
+}
 let publicReadVersion = 0, playedVersion = 0, playedLoading = false;
 async function readPublicState() {
  const version = ++publicReadVersion;
  const next = await api('/api/state');
  if (version > playedVersion) {
   playedVersion = version;
-  renderPlayed(next.roundPlayed ?? next.played ?? []);
-  const list = $('roulette-song-list');
-  const candidates = next.candidates ?? [];
-  const status = $('roulette-songs-status');
-  list.replaceChildren();
-  for (const {song, artist} of candidates) historyRow(list, song, artist);
-  renderRoundSongCount($('roulette-songs-total'), $('roulette-songs-count'), candidates.length);
-  status.textContent = t('今ルーレットに入っている曲はありません。');
-  status.hidden = candidates.length > 0;
+  publicSongLists = next;
+  renderPublicSongLists();
   rouletteSongsLoaded = true;
  }
  return next;
