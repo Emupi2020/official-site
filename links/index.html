@@ -61,13 +61,15 @@
     <div class="hub-footer-row">
       <a class="hub-footer" href="../" target="_blank" rel="noopener noreferrer" aria-label="EmuPi Official Web Site">
         <span class="hub-footer-mark" aria-hidden="true"></span>
-        <span>Emu<span class="hub-footer-monogram" aria-hidden="true">P</span>i Official Web Site</span>
+        <span>Emu<span class="hub-footer-monogram" aria-hidden="true"></span>i Official Web Site</span>
+        <span class="hub-arrow" aria-hidden="true">›</span>
       </a>
     </div>
 
     <dialog id="emupi-account-picker" class="hub-picker" aria-labelledby="emupi-picker-title">
       <div class="hub-picker-panel">
         <header class="hub-picker-header">
+          <span class="hub-picker-grip" aria-hidden="true"></span>
           <span class="hub-picker-brand" aria-hidden="true"></span>
           <h2 id="emupi-picker-title"></h2>
           <form method="dialog">
@@ -75,16 +77,16 @@
           </form>
         </header>
         <div class="hub-choices" data-accounts="tiktok" hidden>
-          <a href="https://www.tiktok.com/@emupi202020" target="_blank" rel="noopener noreferrer"><span>メイン</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
-          <a href="https://www.tiktok.com/@emupi202020_2nd" target="_blank" rel="noopener noreferrer"><span>サブ</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.tiktok.com/@emupi202020" target="_blank" rel="noopener noreferrer"><span>@emupi202020</span><span class="hub-arrow" aria-hidden="true">›</span></a>
+          <a href="https://www.tiktok.com/@emupi202020_2nd" target="_blank" rel="noopener noreferrer"><span>@emupi202020_2nd</span><span class="hub-arrow" aria-hidden="true">›</span></a>
         </div>
         <div class="hub-choices" data-accounts="instagram" hidden>
-          <a href="https://www.instagram.com/emupi20202020/" target="_blank" rel="noopener noreferrer"><span>メイン</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
-          <a href="https://www.instagram.com/emuko202020/" target="_blank" rel="noopener noreferrer"><span>えむ子</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.instagram.com/emupi20202020/" target="_blank" rel="noopener noreferrer"><span>@emupi20202020</span><span class="hub-arrow" aria-hidden="true">›</span></a>
+          <a href="https://www.instagram.com/emuko202020/" target="_blank" rel="noopener noreferrer"><span>@emuko202020</span><span class="hub-arrow" aria-hidden="true">›</span></a>
         </div>
         <div class="hub-choices" data-accounts="youtube" hidden>
-          <a href="https://www.youtube.com/channel/UCX11WQxDo6ozr8QtomtFXkA" target="_blank" rel="noopener noreferrer"><span>えむぴー</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
-          <a href="https://www.youtube.com/channel/UCPBdgz2voCaNPjyEVWvswyQ" target="_blank" rel="noopener noreferrer"><span>サンちゃん</span><span class="hub-arrow" aria-hidden="true">↗</span></a>
+          <a href="https://www.youtube.com/channel/UCX11WQxDo6ozr8QtomtFXkA" target="_blank" rel="noopener noreferrer"><span>えむぴー</span><span class="hub-arrow" aria-hidden="true">›</span></a>
+          <a href="https://www.youtube.com/channel/UCPBdgz2voCaNPjyEVWvswyQ" target="_blank" rel="noopener noreferrer"><span>サンちゃん</span><span class="hub-arrow" aria-hidden="true">›</span></a>
         </div>
       </div>
     </dialog>
@@ -240,37 +242,47 @@
     text-align: center;
   }
   #emupi-link-preview .hub-picker {
-    width: min(calc(100% - 42px), 344px);
+    width: min(calc(100% - 16px), 350px);
+    margin: auto auto 0;
     padding: 0;
     border: 1px solid var(--edge);
-    border-radius: 22px;
+    border-radius: 24px 24px 0 0;
     background: var(--paper);
     color: var(--ink);
     box-shadow: 0 16px 54px #10152840;
+    translate: 0 var(--hub-sheet-drag, 0px);
   }
   #emupi-link-preview .hub-picker::backdrop {
     background: light-dark(#12151c55, #08090bb3);
     backdrop-filter: blur(3px);
   }
-  #emupi-link-preview .hub-picker-panel { padding: 12px 14px 14px; }
+  #emupi-link-preview .hub-picker-panel { padding: 8px 18px max(12px, env(safe-area-inset-bottom)); }
   #emupi-link-preview .hub-picker-header {
     position: relative;
     display: grid;
     justify-items: center;
-    gap: 8px;
-    margin: 0 0 14px;
-    padding: 5px 44px 0;
+    gap: 5px;
+    margin: 0 0 12px;
+    padding: 0 44px;
     text-align: center;
+    touch-action: none;
+  }
+  #emupi-link-preview .hub-picker-grip {
+    width: 32px;
+    height: 4px;
+    margin-bottom: 5px;
+    border-radius: 999px;
+    background: var(--edge);
   }
   #emupi-link-preview .hub-picker-brand {
     display: block;
-    width: 40px;
-    height: 40px;
+    width: 30px;
+    height: 30px;
   }
   #emupi-link-preview .hub-picker-brand .hub-brand {
     width: 100%;
     height: 100%;
-    border-radius: 10px;
+    border-radius: 7px;
   }
   #emupi-link-preview .hub-picker-header form {
     position: absolute;
@@ -280,7 +292,7 @@
   }
   #emupi-link-preview .hub-picker h2 {
     margin: 0;
-    font-size: 17px;
+    font-size: 14px;
     line-height: 1.25;
     font-weight: 650;
   }
@@ -296,21 +308,36 @@
     line-height: 1;
     touch-action: manipulation;
   }
-  #emupi-link-preview .hub-choices:not([hidden]) {
-    display: grid;
-    gap: 6px;
-  }
+  #emupi-link-preview .hub-choices:not([hidden]) { display: grid; }
   #emupi-link-preview .hub-choices a {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 15px;
     align-items: center;
     min-height: 48px;
-    padding: 0 13px;
-    border: 1px solid var(--edge);
-    border-radius: 12px;
-    background: var(--tile);
+    padding: 0 8px;
+    border-top: 1px solid var(--edge);
     font-size: 15px;
     font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #emupi-link-preview .hub-picker[open] { animation: emupi-sheet-enter 270ms cubic-bezier(.2, .75, .25, 1) both; }
+    #emupi-link-preview .hub-picker[open]::backdrop { animation: emupi-sheet-dim 220ms ease-out both; }
+    #emupi-link-preview .hub-picker[open].is-closing { animation: emupi-sheet-exit 220ms ease-in both; }
+    #emupi-link-preview .hub-picker[open].is-closing::backdrop { animation: emupi-sheet-clear 220ms ease-in both; }
+  }
+  @keyframes emupi-sheet-enter {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes emupi-sheet-dim {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes emupi-sheet-exit {
+    to { transform: translateY(100%); }
+  }
+  @keyframes emupi-sheet-clear {
+    to { opacity: 0; }
   }
   #emupi-link-preview .hub-main-link:hover,
   #emupi-link-preview .hub-choices a:hover,
@@ -371,23 +398,17 @@
   #emupi-link-preview .hub-footer:hover { background: var(--icon-bg); }
   #emupi-link-preview .hub-footer-monogram {
     display: inline-block;
-    box-sizing: content-box;
-    width: calc(1cap / .72);
-    height: calc(1cap / .72);
-    border-radius: 2px;
-    background: var(--ink);
-    color: var(--paper);
-    font-size: .72em;
-    font-weight: 700;
-    line-height: calc(1cap / .72);
-    text-align: center;
-    vertical-align: middle;
+    width: 1cap;
+    height: 1cap;
   }
   #emupi-link-preview .hub-footer-mark {
     display: block;
     flex: none;
     width: calc(var(--hub-icon-size) / 2);
     height: calc(var(--hub-icon-size) / 2);
+  }
+  #emupi-link-preview .hub-footer-mark,
+  #emupi-link-preview .hub-footer-monogram {
     background: light-dark(#1d1d1f, #e8e8ed);
     mask: url("data:image/png;base64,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") center / contain no-repeat;
   }
@@ -403,11 +424,13 @@
   const picker = preview.querySelector('.hub-picker');
   const pickerTitle = picker.querySelector('h2');
   const pickerBrand = picker.querySelector('.hub-picker-brand');
+  const pickerHeader = picker.querySelector('.hub-picker-header');
   const accountGroups = picker.querySelectorAll('[data-accounts]');
   const tapsToUnlock = 10;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let taps = 0;
   let tapFeedback;
+  let sheetDrag;
   let openingTimeout;
 
   for (const trigger of preview.querySelectorAll('.hub-account-trigger')) {
@@ -420,8 +443,49 @@
       picker.showModal();
     });
   }
+  function closePicker() {
+    picker.close();
+    picker.classList.remove('is-closing');
+    picker.style.removeProperty('--hub-sheet-drag');
+  }
+
+  async function dismissPicker() {
+    if (!picker.open || picker.classList.contains('is-closing')) return;
+    if (!reducedMotion.matches && typeof picker.getAnimations === 'function') {
+      picker.classList.add('is-closing');
+      const animation = picker.getAnimations().find(item => item.animationName === 'emupi-sheet-exit');
+      if (animation) await animation.finished.catch(() => {});
+    }
+    closePicker();
+  }
+
   picker.addEventListener('click', (event) => {
-    if (event.target === picker || event.target.closest('.hub-choices a')) picker.close();
+    if (event.target === picker || event.target.closest('.hub-choices a')) dismissPicker();
+  });
+  picker.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    dismissPicker();
+  });
+  picker.querySelector('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    dismissPicker();
+  });
+  pickerHeader.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' || !event.isPrimary || event.target.closest('button') ||
+        picker.classList.contains('is-closing')) return;
+    sheetDrag = { id: event.pointerId, y: event.clientY };
+    pickerHeader.setPointerCapture(event.pointerId);
+  });
+  pickerHeader.addEventListener('pointermove', (event) => {
+    if (sheetDrag?.id !== event.pointerId) return;
+    picker.style.setProperty('--hub-sheet-drag', Math.max(0, event.clientY - sheetDrag.y) + 'px');
+  });
+  pickerHeader.addEventListener('pointerup', (event) => {
+    if (sheetDrag?.id === event.pointerId && event.clientY - sheetDrag.y >= 48) dismissPicker();
+  });
+  pickerHeader.addEventListener('lostpointercapture', () => {
+    sheetDrag = undefined;
+    if (!picker.classList.contains('is-closing')) picker.style.removeProperty('--hub-sheet-drag');
   });
 
   window.addEventListener('pageshow', (event) => {
