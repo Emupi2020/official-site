@@ -192,7 +192,7 @@ body:has(.request-page) { background: #f2f2f7; }
 .request-page .menu-page-heading #menu-page-title { margin-block-end: 0; }
 #menu-page > #favorite-feedback,
 #menu-page :is(#favorite-empty, #bug-report-login-note),
-#menu-page :is(#played-list, #my-history-list):empty ~ .note {
+#menu-page :is(.round-song-list, #my-history-list):empty ~ .note {
   margin-block-start: 0;
 }
 #menu-page:has(#playable-songs:not([hidden])) .menu-page-heading { justify-content: flex-start; }

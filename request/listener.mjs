@@ -631,7 +631,7 @@ function historyRow(list, song, artist, status, timestamp, category = classifyAr
  }
  if (category) row.append(jacket(category, 'history-art', 42));
  row.append(identity);
- if (['played-list', 'playable-track-list', 'favorite-track-list', 'challenge-list'].includes(list.id)) {
+ if (list.matches('.round-song-list, #playable-track-list, #favorite-track-list, #challenge-list')) {
   row.classList.add('favorite-song-row');
   row.append(favoriteButton(favoriteSongKey(artist, song), song));
  }
@@ -1024,10 +1024,15 @@ function renderHistory(myRequests){
  for(const entry of [...myRequests].reverse())historyRow(list,entry.song,entry.artist,`${t(categoryLabel(entry.category))} · ${entry.round>roundFor(state, entry.category)?t('次の抽選枠への予約'):entry.round===roundFor(state, entry.category)?t('今の抽選枠'):t('過去のリクエスト')}${entry.status!=='done'&&entry.playedThisSession? ' · ' + t('同じ曲はこの配信で歌唱済み') : ''}`,entry.createdAt, entry.category, requestStatusKey(entry, entry.round > state.round));
  if (current?.loading) appendLoadingRows(list, myRequests.length ? 2 : 3);
 }
+function renderRoundSongCount(total, menuCount, count) {
+ total.textContent = totalTracks(count);
+ total.hidden = false;
+ menuCount.textContent = count ? count + (korean ? '곡' : '曲') : '';
+}
 function renderPlayed(played) {
- $('played-total').textContent = totalTracks(played.length);
- $('played-total').hidden = false;
- $('played-count').textContent=played.length?`${played.length}${korean ? '곡' : '曲'}`:'';$('played-empty').hidden=!!played.length;$('played-list').replaceChildren();
+ renderRoundSongCount($('played-total'), $('played-count'), played.length);
+ $('played-empty').hidden = played.length > 0;
+ $('played-list').replaceChildren();
  for (const entry of [...played].reverse()) {
   const challenged = entry.status === 'challenged';
   const label = challenged || entry.performedAt ? '' : (korean ? '노래 완료' : '歌唱済み');
@@ -1212,11 +1217,9 @@ async function readPublicState() {
   const list = $('roulette-song-list');
   const candidates = next.candidates ?? [];
   const status = $('roulette-songs-status');
-  const total = $('roulette-songs-total');
   list.replaceChildren();
   for (const {song, artist} of candidates) historyRow(list, song, artist);
-  total.textContent = totalTracks(candidates.length);
-  total.hidden = false;
+  renderRoundSongCount($('roulette-songs-total'), $('roulette-songs-count'), candidates.length);
   status.textContent = t('今ルーレットに入っている曲はありません。');
   status.hidden = candidates.length > 0;
   rouletteSongsLoaded = true;
