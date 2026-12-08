@@ -1023,7 +1023,9 @@ dialog.request-winner[open] {
   inset-inline-start: 5px;
   inset-block-end: 5px;
   z-index: 1;
-  padding: 1px 6px;
+  max-width: calc(100% - 10px);
+  padding: 2px 4px;
+  text-align: center;
   border-radius: 4px;
   background: #fdd74e;
   color: #332400;

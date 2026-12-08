@@ -2,7 +2,7 @@ import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { classifyArtist, categoryLabel, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
-import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=winner-cover';
+import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=winner-session-badge';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
@@ -1234,7 +1234,7 @@ const winnerBadges = new Map(slots.map(slot => {
  const art = slot.overview.querySelector('.slot-overview-art');
  const badge = document.createElement('span');
  badge.className = 'request-winner-badge';
- badge.textContent = t('当選');
+ badge.textContent = t('今回の配信で当選');
  badge.hidden = true;
  const wrapper = document.createElement('span');
  wrapper.className = 'request-winner-art';
@@ -1270,7 +1270,7 @@ function renderWinner() {
   $('request-winner-artist').textContent = winner.artist;
   const badge = document.createElement('span');
   badge.className = 'request-winner-badge';
-  badge.textContent = t('当選');
+  badge.textContent = t('今回の配信で当選');
   $('request-winner-compact-art').replaceChildren(jacket(classifyArtist(winner.artist), 'slot-overview-art', 76), badge);
   $('request-winner-compact-song').textContent = winner.song;
   $('request-winner-compact-artist').textContent = winner.artist;
