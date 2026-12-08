@@ -998,11 +998,24 @@ dialog.request-winner[open] {
   font-size: clamp(19px, 5vw, 28px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .request-winner[open] h2 { animation: winner-heading-pulse 1.4s ease-in-out 3; }
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .request-winner[open] h2 {
+      --winner-red: light-dark(#a91f2d, #ff818a);
+      --winner-highlight: light-dark(#cf4954, #ffc1c6);
+      background-image: linear-gradient(90deg, var(--winner-red) 38%, var(--winner-highlight) 50%, var(--winner-red) 62%);
+      background-size: 250% 100%;
+      background-repeat: no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: winner-heading-shine 2.4s linear infinite;
+    }
+  }
 }
-@keyframes winner-heading-pulse {
-  0%, 100% { color: light-dark(#b82030, #ff818a); }
-  50% { color: light-dark(#cf414c, #ffadb3); }
+@keyframes winner-heading-shine {
+  from { background-position: 100% 50%; }
+  75%, to { background-position: 0% 50%; }
 }
 .request-winner h2:focus { outline: none; }
 .request-winner .request-winner-close {
