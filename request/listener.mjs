@@ -1229,6 +1229,19 @@ const rouletteSongs = $('roulette-songs');
 let rouletteSongsLoaded = false;
 let publicSongLists;
 const winnerCard = $('request-winner');
+const compactWinner = $('request-winner-compact');
+const winnerBadges = new Map(slots.map(slot => {
+ const art = slot.overview.querySelector('.slot-overview-art');
+ const badge = document.createElement('span');
+ badge.className = 'request-winner-badge';
+ badge.textContent = t('当選');
+ badge.hidden = true;
+ const wrapper = document.createElement('span');
+ wrapper.className = 'request-winner-art';
+ art.before(wrapper);
+ wrapper.append(art, badge);
+ return [slot, badge];
+}));
 const dismissedWinnerKey = 'emupi-dismissed-winner';
 let dismissedWinner = safeGet(dismissedWinnerKey);
 let renderedWinner;
@@ -1237,17 +1250,27 @@ function renderWinner() {
  const key = winner ? JSON.stringify([winner.id, winner.revealedAt]) : '';
  const owned = winner && (account.entries.some(entry => entry.id === winner.id)
   || myRequests.some(entry => entry.id === winner.id));
- winnerCard.hidden = !lookupName() || !owned || dismissedWinner === key;
- if (winnerCard.hidden || renderedWinner === key) return;
+ const showWinner = Boolean(lookupName() && owned);
+ const matchingSlot = showWinner && currentSlots.find(slot => slot.entry?.id === winner.id);
+ for (const [slot, badge] of winnerBadges) badge.hidden = slot !== matchingSlot;
+ winnerCard.hidden = !showWinner || dismissedWinner === key;
+ compactWinner.hidden = !showWinner || !winnerCard.hidden || Boolean(matchingSlot);
+ if (!showWinner || renderedWinner === key) return;
  renderedWinner = key;
  $('request-winner-art').replaceChildren(jacket(classifyArtist(winner.artist), 'request-winner-cover', 132));
  $('request-winner-song').textContent = winner.song;
  $('request-winner-artist').textContent = winner.artist;
+ const badge = document.createElement('span');
+ badge.className = 'request-winner-badge';
+ badge.textContent = t('当選');
+ $('request-winner-compact-art').replaceChildren(jacket(classifyArtist(winner.artist), 'slot-overview-art', 76), badge);
+ $('request-winner-compact-song').textContent = winner.song;
+ $('request-winner-compact-artist').textContent = winner.artist;
 }
 $('request-winner-close').onclick = () => {
  dismissedWinner = renderedWinner;
  safeSet(dismissedWinnerKey, dismissedWinner);
- winnerCard.hidden = true;
+ renderWinner();
  $('request-title').focus({preventScroll:true});
 };
 function refreshWinnerOnReturn() {

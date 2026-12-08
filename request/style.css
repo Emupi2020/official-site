@@ -991,3 +991,20 @@ html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hi
 .request-winner-cover { display: block; margin-inline: auto; border-radius: 9px; }
 #request-winner-song { margin: 10px 0 0; font-size: 21px; font-weight: 650; overflow-wrap: anywhere; }
 #request-winner-artist { margin: 2px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+
+.request-winner-art { position: relative; display: block; width: 76px; }
+.request-winner-badge {
+  position: absolute;
+  inset-inline-start: 5px;
+  inset-block-end: 5px;
+  z-index: 1;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fdd74e;
+  color: #332400;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.request-winner-compact { margin-block-end: 8px; }

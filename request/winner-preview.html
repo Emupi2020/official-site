@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>当選表示のテスト | 歌まねリクエスト</title>
+<link rel="stylesheet" href="./style.css?entry=winner-badge">
+</head>
+<body class="listener-layout">
+<header>歌まねリクエスト β版</header>
+<main class="request-page">
+<h1 id="request-title" tabindex="-1">リクエストはこちらから</h1>
+<section id="request-winner" class="request-winner" aria-labelledby="request-winner-title">
+  <button id="request-winner-close" class="request-winner-close" type="button" aria-label="閉じる">×</button>
+  <h2 id="request-winner-title">あなたのリクエストが当選！</h2>
+  <div id="request-winner-art"><img class="request-winner-cover" src="./yamapi-white.png" alt="" width="132" height="132"></div>
+  <p id="request-winner-song">Reason</p>
+  <p id="request-winner-artist">山下智久</p>
+</section>
+<div class="request-overview-rows">
+  <div class="slot-overview-row">
+    <div class="request-winner-art">
+      <img class="slot-overview-art" src="./yamapi-white.png" alt="" width="76" height="76">
+      <span class="request-winner-badge">当選</span>
+    </div>
+    <span class="slot-overview-info"><strong>Reason</strong><span class="slot-overview-song">山下智久</span></span>
+  </div>
+  <div class="slot-overview-row is-empty">
+    <img class="slot-overview-art" src="./other-smoke.png?v=brush-cross" alt="" width="76" height="76">
+    <span class="slot-overview-info"><strong>それ以外の歌まね</strong></span>
+  </div>
+</div>
+<button id="restore-winner" class="text-button" type="button" hidden>当選カードをもう一度表示</button>
+<script>
+const card = document.getElementById('request-winner');
+const close = document.getElementById('request-winner-close');
+const restore = document.getElementById('restore-winner');
+close.onclick = () => {
+ card.hidden = true;
+ restore.hidden = false;
+ document.getElementById('request-title').focus({preventScroll:true});
+};
+restore.onclick = () => {
+ card.hidden = false;
+ restore.hidden = true;
+ close.focus({preventScroll:true});
+};
+</script>
+</main>
+</body>
+</html>
