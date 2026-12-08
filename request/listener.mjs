@@ -2,7 +2,7 @@ import { artistSearchNames, songSearchNames } from './suggestion-readings.mjs?v=
 import { closeMenu } from './site-menu.mjs?layout=shared-admin';
 import { classifyArtist, categoryLabel, roundFor } from './categories.mjs?v=category-rounds';
 import { api, $, message, safeGet, safeSet, normalize } from './common.mjs';
-import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=winner-session-badge';
+import { korean, t, listenerError, localizeListenerPage } from './listener-language.mjs?v=winner-jacket-star';
 import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark-copy-step';
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
@@ -1230,17 +1230,23 @@ let rouletteSongsLoaded = false;
 let publicSongLists;
 const winnerCard = $('request-winner');
 const compactWinner = $('request-winner-compact');
-const winnerBadges = new Map(slots.map(slot => {
+const winnerBadges = new Map(currentSlots.map(slot => {
  const art = slot.overview.querySelector('.slot-overview-art');
  const badge = document.createElement('span');
  badge.className = 'request-winner-badge';
- badge.textContent = t('今回の配信で当選');
+ badge.textContent = '★';
+ badge.setAttribute('aria-hidden', 'true');
  badge.hidden = true;
  const wrapper = document.createElement('span');
  wrapper.className = 'request-winner-art';
  art.before(wrapper);
  wrapper.append(art, badge);
- return [slot, badge];
+ const label = document.createElement('span');
+ label.className = 'request-winner-label';
+ label.textContent = t('今回の配信で当選');
+ label.hidden = true;
+ slot.overview.querySelector('.slot-overview-info').append(label);
+ return [slot, {badge, label}];
 }));
 const dismissedWinnerKey = 'emupi-dismissed-winner';
 let dismissedWinner = safeGet(dismissedWinnerKey);
@@ -1252,7 +1258,9 @@ function renderWinner() {
   || myRequests.some(entry => entry.id === winner.id));
  const showWinner = Boolean(lookupName() && owned);
  const matchingSlot = showWinner && currentSlots.find(slot => slot.entry?.id === winner.id);
- for (const [slot, badge] of winnerBadges) badge.hidden = slot !== matchingSlot;
+ for (const [slot, {badge, label}] of winnerBadges) {
+  badge.hidden = label.hidden = slot !== matchingSlot;
+ }
  const dismissed = dismissedWinner === key;
  const onTop = !$('request-screen').hidden && !$('request-overview').hidden && menuPage.hidden
   && $('request-menu').inert && $('user-menu').inert;
@@ -1270,7 +1278,8 @@ function renderWinner() {
   $('request-winner-artist').textContent = winner.artist;
   const badge = document.createElement('span');
   badge.className = 'request-winner-badge';
-  badge.textContent = t('今回の配信で当選');
+  badge.textContent = '★';
+  badge.setAttribute('aria-hidden', 'true');
   $('request-winner-compact-art').replaceChildren(jacket(classifyArtist(winner.artist), 'slot-overview-art', 76), badge);
   $('request-winner-compact-song').textContent = winner.song;
   $('request-winner-compact-artist').textContent = winner.artist;

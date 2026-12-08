@@ -1020,18 +1020,37 @@ dialog.request-winner[open] {
 .request-winner-art { position: relative; display: block; width: 76px; }
 .request-winner-badge {
   position: absolute;
-  inset-inline-start: 5px;
-  inset-block-end: 5px;
+  inset-inline-end: 3px;
+  inset-block-start: 3px;
   z-index: 1;
-  max-width: calc(100% - 10px);
-  padding: 2px 4px;
-  text-align: center;
-  border-radius: 4px;
-  background: #fdd74e;
-  color: #332400;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.5;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #ffe17a;
+  color: #594000;
+  font-size: 12px;
+  line-height: 1;
   pointer-events: none;
 }
+.request-winner-badge[hidden], .request-winner-label[hidden] { display: none; }
+.request-winner-label {
+  display: block;
+  margin-block-start: 2px;
+  color: light-dark(#805600, #ffdb74);
+  font-size: 12px;
+  font-weight: 650;
+}
+.winner-preview {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f5f7, #000);
+  --card: light-dark(#fff, #1c1c1e);
+  --text: light-dark(#1d1d1f, #f5f5f7);
+  --muted: light-dark(#686870, #a5a5ad);
+  --border: light-dark(#0002, #fff3);
+  --accent: light-dark(#0063c6, #73b7ff);
+}
+.winner-preview .slot-overview-song { display: block; color: var(--muted); }
 .request-winner-compact { margin-block-end: 8px; }
