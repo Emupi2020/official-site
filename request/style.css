@@ -999,13 +999,13 @@ dialog.request-winner[open] {
 }
 @media (prefers-reduced-motion: no-preference) {
   .request-winner[open] #request-winner-art {
-    animation: winner-cover-enter 420ms cubic-bezier(.15, .8, .25, 1) both;
+    animation: winner-cover-enter 700ms cubic-bezier(.15, .8, .25, 1) both;
   }
   .request-winner[open] :is(#request-winner-song, #request-winner-artist) {
-    animation: winner-text-enter 260ms ease-out 220ms both;
+    animation: winner-text-enter 480ms ease-out 600ms both;
   }
   .request-winner[open] h2 {
-    animation: winner-text-enter 260ms ease-out 450ms both;
+    animation: winner-text-enter 500ms ease-out 1150ms both;
   }
   @supports ((background-clip: text) or (-webkit-background-clip: text)) {
     .request-winner[open] h2 {
@@ -1019,17 +1019,17 @@ dialog.request-winner[open] {
       background-clip: text;
       color: transparent;
       -webkit-text-fill-color: transparent;
-      animation: winner-text-enter 260ms ease-out 450ms both,
-        winner-heading-shine 2.4s linear 710ms infinite;
+      animation: winner-text-enter 500ms ease-out 1150ms both,
+        winner-heading-shine 2.4s linear 1650ms infinite;
     }
   }
 }
 @keyframes winner-cover-enter {
-  from { opacity: 0; transform: translateY(8px) scale(.94); }
+  from { opacity: 0; transform: translateY(16px) scale(.88); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes winner-text-enter {
-  from { opacity: 0; transform: translateY(5px); }
+  from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes winner-heading-shine {
