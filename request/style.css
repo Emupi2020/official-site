@@ -284,13 +284,13 @@ body:has(.request-page) { background: #f2f2f7; }
   -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
   mask-image: linear-gradient(to bottom, #000, transparent);
 }
-:is(.glossary-categories, .round-song-categories) {
+.glossary-categories {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   margin-block-end: 12px;
 }
-:is(.glossary-categories, .round-song-categories) button {
+.glossary-categories button {
   min-height: 44px;
   padding: 6px 2px;
   border: 1px solid rgb(29 29 31 / 10%);
@@ -302,7 +302,7 @@ body:has(.request-page) { background: #f2f2f7; }
   font-size: 13px;
   font-weight: 600;
 }
-:is(.glossary-categories, .round-song-categories) button[aria-pressed="true"] {
+.glossary-categories button[aria-pressed="true"] {
   border-color: rgb(29 29 31 / 17%);
   background: linear-gradient(rgb(231 233 241 / 82%), rgb(204 209 222 / 68%));
   color: var(--text);
@@ -944,4 +944,25 @@ html[data-request-subpage="playable-songs"]:not([data-carry-menu]) #menu-page[hi
   border-radius: 4px;
 }
 
-.round-song-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.round-song-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.round-song-categories button {
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+.round-song-categories button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+.round-song-categories:has(+ .round-song-list:empty) {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
