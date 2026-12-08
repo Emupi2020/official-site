@@ -1047,8 +1047,20 @@ dialog.request-winner[open] {
   border-radius: 50%;
   background: light-dark(#eeeef1, #363638);
   color: inherit;
-  font-size: 25px;
 }
+.request-winner-close::before,
+.request-winner-close::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 19px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.request-winner-close::before { transform: rotate(45deg); }
+.request-winner-close::after { transform: rotate(-45deg); }
 .request-winner-cover {
   display: block;
   width: min(70vw, 42dvh, 320px);
