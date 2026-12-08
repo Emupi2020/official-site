@@ -397,6 +397,7 @@
 (() => {
   const preview = document.getElementById('emupi-link-preview');
   const portrait = preview.querySelector('.hub-portrait');
+  const portraitImage = portrait.querySelector('img');
   const requestCover = preview.querySelector('.hub-request-cover');
   const requestUrl = '../request/';
   const picker = preview.querySelector('.hub-picker');
@@ -407,6 +408,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let taps = 0;
   let tapFeedback;
+  let openingTimeout;
 
   for (const trigger of preview.querySelectorAll('.hub-account-trigger')) {
     trigger.addEventListener('click', () => {
@@ -425,6 +427,8 @@
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     taps = 0;
+    window.clearTimeout(openingTimeout);
+    openingTimeout = undefined;
     tapFeedback?.cancel();
     portrait.classList.remove('has-tap-progress');
     portrait.style.removeProperty('--emupi-request-sweep');
@@ -439,9 +443,9 @@
     // Put the transparent stop past the start of the circle to close the seam.
     const sweep = unlocked ? 361 : 360 * taps / tapsToUnlock;
     portrait.style.setProperty('--emupi-request-sweep', `${sweep}deg`);
-    if (!reducedMotion.matches) {
+    if (!reducedMotion.matches && typeof portraitImage.animate === 'function') {
       tapFeedback?.cancel();
-      tapFeedback = portrait.animate(
+      tapFeedback = portraitImage.animate(
         [{ scale: 1 }, { scale: .96, offset: .35 }, { scale: 1 }],
         { duration: 170, easing: 'ease-out' }
       );
@@ -453,13 +457,17 @@
       return;
     }
     preview.classList.add('is-opening-request');
+    // Some embedded browsers skip animation events. Give the 850 ms cover time to finish.
+    openingTimeout = window.setTimeout(openRequest, 950);
   });
 
   requestCover.addEventListener('animationend', () => {
-    if (preview.classList.contains('is-opening-request')) openRequest();
+    if (openingTimeout !== undefined) openRequest();
   });
 
   function openRequest() {
+    window.clearTimeout(openingTimeout);
+    openingTimeout = undefined;
     window.location.assign(requestUrl);
   }
 })();
