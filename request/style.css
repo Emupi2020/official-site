@@ -1116,10 +1116,16 @@ dialog.request-winner[open] {
 .request-winner-badge[hidden], .request-winner-label[hidden] { display: none; }
 .request-winner-label {
   display: block;
-  margin-block-start: 2px;
-  color: light-dark(#a91f2d, #ff818a);
+  width: fit-content;
+  max-width: 100%;
+  margin-block-start: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: light-dark(#fff0cc, #3d2e18);
+  color: light-dark(#684800, #ffe09a);
   font-size: 12px;
   font-weight: 650;
+  line-height: 1.45;
 }
 .winner-preview {
   color-scheme: light dark;
