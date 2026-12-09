@@ -36,7 +36,6 @@
 .quiet-card strong,.quiet-card small{display:block}.quiet-card strong{font-size:15px;font-weight:600}.quiet-card small{font-size:11px;margin-top:4px;line-height:1.5;color:var(--text-secondary)}
 .quiet-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--list-hover);color:var(--text-secondary)}
 .quiet-icon svg{width:19px;height:19px}.quiet-card>svg{width:16px;color:var(--text-secondary)}
-.social-block{margin-top:22px!important}
 .preview-subhead{max-width:var(--pv-width);margin:auto;padding:clamp(60px,10vw,110px) var(--pv-gutter) 35px}
 .preview-subhead h1{font-size:clamp(39px,7vw,66px)}
 .program-panel{max-width:820px;margin:0 auto;padding:0 var(--pv-gutter) 90px}
@@ -85,7 +84,7 @@
 .quiet-card{grid-template-columns:24px minmax(0,1fr) 16px;gap:12px;border:0;border-top:1px solid var(--card-border);border-radius:0;background:transparent;padding:14px 2px;min-height:60px}
 .quiet-icon{width:24px;height:24px;background:transparent;border-radius:0}
 .quiet-card small{font-size:12px;margin-top:2px}
-.social-block{margin-top:0!important;border-bottom:1px solid var(--card-border)}
+.quiet-grid > .quiet-card:last-child{border-bottom:1px solid var(--card-border)}
 .preview-subhead,.page-section:not(#home):not(.preview-subpage) .category-header{max-width:var(--pv-width);margin:auto;padding:clamp(36px,6vw,64px) var(--pv-gutter) 22px;text-align:left}
 .preview-subhead h1,.page-section:not(#home):not(.preview-subpage) .category-title{font-size:clamp(32px,4.5vw,48px);letter-spacing:-.04em;line-height:1.16;margin:0}
 .program-panel,.page-section:not(#home):not(.preview-subpage) .home-grid-section{max-width:var(--pv-width);padding:0 var(--pv-gutter) 56px}
