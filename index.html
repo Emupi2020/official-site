@@ -115,18 +115,24 @@
             display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
         }
         .video-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-        .video-foreground iframe {
-            position: absolute; top: 50%; left: 50%; width: 100vw; height: 56.25vw;
-            transform: translate(-50%, -50%); opacity: 1.0; pointer-events: none;
+        .video-foreground { position: absolute; inset: 0; overflow: hidden; }
+        .hero-media {
+            position: absolute; top: 50%; left: 50%; width: 100%; height: 100%;
+            transform: translate(-50%, -50%); object-fit: cover; pointer-events: none;
         }
+        #bgVideo { opacity: 0; transition: opacity 0.25s ease; }
+        #bgVideo.is-playing { opacity: 1; }
+        #bgVideo::-webkit-media-controls { display: none !important; }
+        #bgVideo::-webkit-media-controls-enclosure { display: none !important; }
+        #bgVideo::-webkit-media-controls-start-playback-button { display: none !important; }
         .hero-overlay {
             position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.6) 80%, rgba(0,0,0,0.9) 100%); z-index: 1; pointer-events: none;
         }
         .hero-fade-bottom {
             position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: linear-gradient(to bottom, transparent, var(--bg-color)); z-index: 2; pointer-events: none;
         }
-        @media (min-aspect-ratio: 16/9) { .video-foreground iframe { width: 100vw; height: 56.25vw; } }
-        @media (max-aspect-ratio: 16/9) { .video-foreground iframe { width: 213.33vh; height: 120vh; } }
+        @media (max-aspect-ratio: 16/9) { .hero-media { width: 120%; height: 120%; } }
+        @media (prefers-reduced-motion: reduce) { #bgVideo { transition: none; } }
 
         .hero-content {
             position: relative; z-index: 10; text-align: center; display: flex; flex-direction: column; align-items: center;
@@ -251,7 +257,10 @@
         <div class="hero-container">
             <div class="video-background">
                 <div class="video-foreground">
-                    <iframe id="bgVideo" src="https://www.youtube.com/embed/X3uVT49d5TI?autoplay=1&mute=1&controls=0&loop=1&playlist=X3uVT49d5TI&playsinline=1&enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                    <img class="hero-media" src="./assets/videos/hero.jpg" alt="" fetchpriority="high" aria-hidden="true">
+                    <video id="bgVideo" class="hero-media" muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback poster="./assets/videos/hero.jpg" aria-hidden="true" tabindex="-1">
+                        <source src="./assets/videos/hero.mp4" type="video/mp4">
+                    </video>
                 </div>
             </div>
             <div class="hero-overlay"></div>
@@ -265,7 +274,7 @@
                 </div>
             </div>
             <div class="controls-wrapper">
-                <button onclick="togglePlayPause()" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/60 transition-colors border border-white/10 shadow-lg"><i data-lucide="pause" class="w-4 h-4 fill-current" id="playIcon"></i></button>
+                <button id="heroPlayButton" type="button" aria-label="背景動画を再生" onclick="togglePlayPause()" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/60 transition-colors border border-white/10 shadow-lg"><i data-lucide="play" class="w-4 h-4 fill-current" id="playIcon"></i></button>
                 <button onclick="openModal('musicCard', 'musicModal')" class="w-10 h-10 rounded-full bg-[#0071e3] text-white flex items-center justify-center hover:bg-[#0077ED] transition-colors shadow-lg"><i data-lucide="plus" class="w-5 h-5"></i></button>
             </div>
         </div>
@@ -797,7 +806,7 @@
     </div>
 
     <script>
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
 
         // --- Random TikTok Video Logic ---
         const tiktokVideos = [
@@ -820,6 +829,7 @@
 function switchPage(pageId, updateHash = true) {
     document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
     document.getElementById(pageId).classList.add('active');
+    syncHeroPlayback();
 
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
 
@@ -953,23 +963,85 @@ window.addEventListener('DOMContentLoaded', () => {
             document.body.removeChild(textarea);
         }
 
-        // Video
-        let isPlaying = true;
-        function togglePlayPause() {
-            const iframe = document.getElementById('bgVideo');
-            const icon = document.getElementById('playIcon');
-            if (isPlaying) {
-                iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-                icon.setAttribute('data-lucide', 'play');
-                icon.setAttribute('class', 'w-4 h-4 fill-current ml-0.5'); 
-            } else {
-                iframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                icon.setAttribute('data-lucide', 'pause');
-                icon.setAttribute('class', 'w-4 h-4 fill-current');
-            }
-            isPlaying = !isPlaying;
-            lucide.createIcons();
+        // Native hero background: reveal only after a decoded frame is ready.
+        const heroVideo = document.getElementById('bgVideo');
+        const heroPlayButton = document.getElementById('heroPlayButton');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let heroPausedByUser = reducedMotion.matches;
+        let heroPlayPending = false;
+        let frameGeneration = 0;
+
+        function updateHeroButton(playing) {
+            heroPlayButton.setAttribute('aria-label', playing ? '背景動画を一時停止' : '背景動画を再生');
+            const iconName = playing ? 'pause' : 'play';
+            if (heroPlayButton.dataset.icon === iconName) return;
+            heroPlayButton.dataset.icon = iconName;
+            heroPlayButton.innerHTML = '<i data-lucide="' + iconName + '" class="w-4 h-4 fill-current"></i>';
+            if (window.lucide) lucide.createIcons();
         }
+
+        function showHeroPoster() {
+            frameGeneration++;
+            heroVideo.classList.remove('is-playing');
+            updateHeroButton(false);
+        }
+
+        function revealHeroVideo() {
+            const generation = ++frameGeneration;
+            const reveal = () => {
+                if (generation !== frameGeneration || heroVideo.paused || heroVideo.readyState < 2 || heroVideo.error) return;
+                heroVideo.classList.add('is-playing');
+                updateHeroButton(true);
+            };
+            if (typeof heroVideo.requestVideoFrameCallback === 'function') {
+                heroVideo.requestVideoFrameCallback(reveal);
+            } else {
+                reveal();
+            }
+        }
+
+        function startHeroVideo() {
+            if (heroPlayPending) return;
+            heroVideo.muted = true;
+            heroVideo.defaultMuted = true;
+            heroVideo.controls = false;
+            heroPlayPending = true;
+            try {
+                Promise.resolve(heroVideo.play()).catch(() => {
+                    if (heroVideo.paused) showHeroPoster();
+                }).finally(() => { heroPlayPending = false; });
+            } catch (error) {
+                heroPlayPending = false;
+                showHeroPoster();
+            }
+        }
+
+        function syncHeroPlayback() {
+            if (document.hidden || !document.getElementById('home').classList.contains('active') || heroPausedByUser) {
+                heroVideo.pause();
+                showHeroPoster();
+                return;
+            }
+            startHeroVideo();
+        }
+
+        function togglePlayPause() {
+            if (!heroVideo.paused) {
+                heroPausedByUser = true;
+                heroVideo.pause();
+                showHeroPoster();
+            } else {
+                heroPausedByUser = false;
+                startHeroVideo();
+            }
+        }
+
+        heroVideo.addEventListener('playing', revealHeroVideo);
+        heroVideo.addEventListener('pause', showHeroPoster);
+        heroVideo.addEventListener('error', showHeroPoster);
+        heroVideo.addEventListener('waiting', () => { if (!heroVideo.classList.contains('is-playing')) showHeroPoster(); });
+        document.addEventListener('visibilitychange', syncHeroPlayback);
+        syncHeroPlayback();
     </script>
 
     <template id="emupi-live-invite-template">
