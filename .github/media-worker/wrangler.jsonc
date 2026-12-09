@@ -1,0 +1,13 @@
+{
+  "name": "emupi-official-media-20261209",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "preview_urls": false,
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "emupi-official-media"
+    }
+  ]
+}

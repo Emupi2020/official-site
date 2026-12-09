@@ -259,7 +259,7 @@
                 <div class="video-foreground">
                     <img class="hero-media" src="./assets/videos/hero.jpg?v=1080p" alt="" fetchpriority="high" aria-hidden="true">
                     <video id="bgVideo" class="hero-media" muted loop playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback poster="./assets/videos/hero.jpg?v=1080p" aria-hidden="true" tabindex="-1">
-                        <source src="./assets/videos/hero.mp4?v=1080p" type="video/mp4">
+                        <source src="https://emupi-official-media-20261209.pokeca-lottery-manager.workers.dev/hero-1080p-v1.mp4" type="video/mp4">
                     </video>
                 </div>
             </div>
@@ -1005,6 +1005,7 @@ window.addEventListener('DOMContentLoaded', () => {
             heroVideo.muted = true;
             heroVideo.defaultMuted = true;
             heroVideo.controls = false;
+            if (heroVideo.networkState === 3 || heroVideo.error) heroVideo.load();
             heroPlayPending = true;
             try {
                 Promise.resolve(heroVideo.play()).catch(() => {
@@ -1038,7 +1039,13 @@ window.addEventListener('DOMContentLoaded', () => {
 
         heroVideo.addEventListener('playing', revealHeroVideo);
         heroVideo.addEventListener('pause', showHeroPoster);
-        heroVideo.addEventListener('error', showHeroPoster);
+        function handleHeroMediaError() {
+            heroPlayPending = false;
+            heroVideo.pause();
+            showHeroPoster();
+        }
+        heroVideo.addEventListener('error', handleHeroMediaError);
+        heroVideo.querySelector('source').addEventListener('error', handleHeroMediaError);
         heroVideo.addEventListener('waiting', () => { if (!heroVideo.classList.contains('is-playing')) showHeroPoster(); });
         document.addEventListener('visibilitychange', syncHeroPlayback);
         syncHeroPlayback();
