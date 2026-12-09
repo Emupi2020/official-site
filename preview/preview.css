@@ -65,3 +65,50 @@
 @media(max-width:834px){.nav-links-mobile{padding-left:28px;padding-right:28px}.nav-item-mobile{font-size:25px;padding:11px 0}.nav-links-mobile .preview-nav-divider{width:100%;height:1px;margin:12px 0;background:var(--card-border)}.nav-links-mobile .preview-nav-divider~.nav-item-mobile{font-size:19px;color:var(--text-secondary)}}
 @media(max-width:600px){.chapter-grid{gap:9px}.chapter-card{border-radius:17px;min-height:190px}.chapter-copy{padding:13px 10px 15px 12px;max-width:100%}.chapter-arrow{width:26px;height:26px;right:8px;top:8px}.chapter-arrow svg{width:13px}.quiet-grid{grid-template-columns:1fr}.section-heading{align-items:flex-start}.preview-text-link{margin-top:5px}.program-tabs{grid-template-columns:1fr 1fr}.archive-feature{grid-template-columns:1fr}.archive-feature img{max-height:200px;min-height:160px}.preview-home{padding-top:36px}.activity-body{padding-left:0}}
 @media(prefers-reduced-motion:reduce){.chapter-card,.quiet-card,.activity-chevron{transition:none}}
+
+/* Rebalance the layout for concise, functional labels. */
+:root{--pv-section-gap:clamp(34px,5vw,56px);--pv-heading-size:clamp(25px,3.2vw,38px)}
+.preview-home{padding-top:clamp(28px,4vw,44px);padding-bottom:clamp(40px,6vw,64px)}
+.preview-block+.preview-block{margin-top:var(--pv-section-gap)}
+.section-heading{align-items:baseline;margin-bottom:16px}
+.section-heading h2{font-size:var(--pv-heading-size);line-height:1.2;letter-spacing:-.035em;margin:0}
+.section-heading .preview-text-link{margin:0;min-height:32px}
+.chapter-grid{gap:12px}
+.chapter-card{min-height:0;aspect-ratio:16/10;border-radius:16px}
+.chapter-copy{padding:16px 20px;max-width:100%}
+.chapter-copy strong{font-size:clamp(21px,3vw,34px);letter-spacing:-.03em;line-height:1.15}
+.chapter-shade{background:linear-gradient(180deg,transparent 48%,rgba(0,0,0,.76) 100%)}
+.chapter-arrow{top:auto;bottom:16px;right:16px;width:26px;height:26px;background:transparent;backdrop-filter:none}
+.chapter-copy{padding-right:48px}
+.more-block{margin-top:28px!important}
+.quiet-grid{grid-template-columns:1fr;gap:0}
+.quiet-card{grid-template-columns:24px minmax(0,1fr) 16px;gap:12px;border:0;border-top:1px solid var(--card-border);border-radius:0;background:transparent;padding:14px 2px;min-height:60px}
+.quiet-icon{width:24px;height:24px;background:transparent;border-radius:0}
+.quiet-card small{font-size:12px;margin-top:2px}
+.social-block{margin-top:0!important;border-bottom:1px solid var(--card-border)}
+.preview-subhead,.page-section:not(#home):not(.preview-subpage) .category-header{max-width:var(--pv-width);margin:auto;padding:clamp(36px,6vw,64px) var(--pv-gutter) 22px;text-align:left}
+.preview-subhead h1,.page-section:not(#home):not(.preview-subpage) .category-title{font-size:clamp(32px,4.5vw,48px);letter-spacing:-.04em;line-height:1.16;margin:0}
+.program-panel,.page-section:not(#home):not(.preview-subpage) .home-grid-section{max-width:var(--pv-width);padding:0 var(--pv-gutter) 56px}
+.page-section:not(#home):not(.preview-subpage) .tile-card{min-height:0;padding:22px 0 0;border-radius:16px;cursor:default}
+.page-section:not(#home):not(.preview-subpage) .tile-text-area{margin:0 0 12px}
+.page-section:not(#home):not(.preview-subpage) .tile-title{font-size:clamp(23px,3vw,32px);margin-bottom:5px}
+.page-section:not(#home):not(.preview-subpage) .tile-desc{font-size:14px;line-height:1.5}
+.page-section:not(#home):not(.preview-subpage) .tile-links{gap:16px;flex-wrap:wrap;margin:0 14px 16px;font-size:14px}
+.page-section:not(#home):not(.preview-subpage) .tile-image-container{position:relative;inset:auto;height:auto;aspect-ratio:16/9;margin-top:auto;flex-shrink:0}
+.page-section:not(#home):not(.preview-subpage) .tile-card:hover{transform:none;box-shadow:var(--tile-shadow)}
+.page-section:not(#home):not(.preview-subpage) .tile-card:hover .tile-img-cover{transform:none}
+.page-section:not(#home):not(.preview-subpage) .tile-card.col-span-1 .tile-image-container{max-height:320px}
+.page-section:not(#home):not(.preview-subpage) .tile-content{width:100%;padding-top:4px}
+.program-tabs{gap:8px;margin-bottom:20px}
+.program-tab,.program-panel .tab-content,.archive-feature{border-radius:16px}
+@media(hover:hover){.quiet-card:hover{transform:none}}
+@media(max-width:600px){
+  .chapter-grid{gap:9px}
+  .chapter-card{border-radius:12px;aspect-ratio:4/3}
+  .chapter-copy{padding:11px 30px 11px 12px}
+  .chapter-arrow{right:8px;bottom:10px;width:19px;height:19px}
+  .section-heading{align-items:baseline;gap:8px}
+  .section-heading .preview-text-link{font-size:12px}
+  .quiet-card{padding:12px 2px}
+  .page-section:not(#home):not(.preview-subpage) .home-grid{gap:14px}
+}
