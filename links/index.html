@@ -98,6 +98,48 @@
 </div>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    #emupi-link-preview {
+      --dock-duration: 1060ms;
+      --last-dock-delay: 1260ms;
+      --footer-start-progress: .45;
+    }
+    #emupi-link-preview .link-hub {
+      animation: emupi-screen-reveal 1520ms ease-out both;
+    }
+    #emupi-link-preview .hub-profile {
+      animation: emupi-screen-reveal 1560ms ease-out 200ms backwards;
+    }
+    #emupi-link-preview .hub-row {
+      animation: emupi-icon-dock var(--dock-duration) cubic-bezier(.16,.82,.24,1) var(--dock-delay) backwards;
+    }
+    #emupi-link-preview .hub-row:nth-child(3n+1) { --dock-x: -52px; }
+    #emupi-link-preview .hub-row:nth-child(3n+3) { --dock-x: 52px; }
+    #emupi-link-preview .hub-row:nth-child(-n+3) {
+      --dock-y: -28px;
+      --dock-delay: 820ms;
+    }
+    #emupi-link-preview .hub-row:nth-child(n+4) {
+      --dock-y: 34px;
+      --dock-delay: 1060ms;
+    }
+    #emupi-link-preview .hub-row:nth-child(2) { --dock-y: -46px; --dock-delay: 660ms; }
+    #emupi-link-preview .hub-row:nth-child(5) { --dock-y: 46px; --dock-delay: var(--last-dock-delay); }
+    #emupi-link-preview .hub-footer-row {
+      --reveal-start: 0;
+      animation: emupi-screen-reveal 1360ms ease-out
+        calc(var(--last-dock-delay) + var(--dock-duration) * var(--footer-start-progress)) backwards;
+    }
+  }
+  @keyframes emupi-screen-reveal {
+    from { opacity: var(--reveal-start, .14); }
+    to { opacity: 1; }
+  }
+  @keyframes emupi-icon-dock {
+    0% { opacity: 0; transform: translate(var(--dock-x, 0px), var(--dock-y)) scale(.86); filter: blur(2px); }
+    78% { opacity: 1; transform: translate(0, 0) scale(1.025); filter: blur(0); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
   @property --emupi-request-sweep {
     syntax: "<angle>";
     inherits: true;
@@ -105,6 +147,7 @@
   }
   #emupi-link-preview {
     position: relative;
+    overflow-x: clip;
     display: grid;
     place-items: center;
     min-height: 100svh;
