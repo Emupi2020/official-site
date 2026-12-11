@@ -95,7 +95,7 @@
 .program-tab,.program-panel .tab-content,.archive-feature{border-radius:16px}
 @media(hover:hover){.quiet-card:hover{transform:none}}
 @media(max-width:600px){
-  .chapter-grid{gap:9px}
+  .chapter-grid{grid-template-columns:1fr;gap:12px}
   .chapter-card{border-radius:12px}
   .chapter-arrow{right:8px;bottom:10px;width:19px;height:19px}
   .section-heading{align-items:baseline;gap:8px}
