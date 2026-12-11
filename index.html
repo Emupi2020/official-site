@@ -6,13 +6,15 @@
             location.replace(new URL('./pococha/', location.href));
         }
     </script>
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Emupi Official | Pro. Beyond.</title>
-    
+
+
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -89,7 +91,7 @@
             .mobile-menu-btn { display: grid; }
             .nav-links-mobile {
                 position: fixed; top: 0; left: 0; width: 100%; height: 0;
-                padding-top: calc(44px + env(safe-area-inset-top)); background: var(--bg-color); 
+                padding-top: calc(44px + env(safe-area-inset-top)); background: var(--bg-color);
                 flex-direction: column; align-items: flex-start; overflow: hidden;
                 visibility: hidden; opacity: 0; transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, visibility 0.4s;
                 padding-left: 40px; padding-right: 40px; border-bottom: none; z-index: -1;
@@ -217,6 +219,7 @@
         }
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
     </style>
+    <link rel="stylesheet" href="./home.css?v=20261211">
 </head>
 <body class="">
 
@@ -228,27 +231,16 @@
                     <text x="50%" y="48%" dominant-baseline="central" text-anchor="middle" font-size="17" fill="currentColor" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">🅿︎</text>
                 </svg>
             </a>
-            <div class="nav-links-desktop">
-                <a href="#singing" onclick="handleNavClick(event, 'singing')" class="nav-item-desktop">Singing</a>
-                <a href="#shorts" onclick="handleNavClick(event, 'shorts')" class="nav-item-desktop">Shorts</a>
-                <a href="#game" onclick="handleNavClick(event, 'game')" class="nav-item-desktop">Game</a>
-                <a href="#visual" onclick="handleNavClick(event, 'visual')" class="nav-item-desktop">Visual</a>
-                <a href="https://beacons.ai/emupi2020" target="_blank" class="nav-item-desktop flex items-center gap-1">Classic <i data-lucide="history" class="w-3 h-3 opacity-50"></i></a>
-                <a href="#" onclick="toggleMobileMenu(); openModal('pointModal')" class="nav-item-desktop text-[#2997ff]">P's Program</a>
-            </div>
-            <div class="nav-icon-container mobile-menu-btn" onclick="toggleMobileMenu()">
-                <i data-lucide="menu" class="w-5 h-5"></i>
-            </div>
+            <div class="nav-links-desktop"><a href="#singing" onclick="handleNavClick(event, 'singing')" class="nav-item-desktop" data-page="singing">Singing</a>
+<a href="#shorts" onclick="handleNavClick(event, 'shorts')" class="nav-item-desktop" data-page="shorts">Shorts</a>
+<a href="#game" onclick="handleNavClick(event, 'game')" class="nav-item-desktop" data-page="game">Game</a>
+<a href="#visual" onclick="handleNavClick(event, 'visual')" class="nav-item-desktop" data-page="visual">Visual</a><span class="preview-nav-divider" aria-hidden="true"></span><a href="#points" onclick="handleNavClick(event, 'points')" class="nav-item-desktop" data-page="points">P's Program</a><a href="#classic" onclick="handleNavClick(event, 'classic')" class="nav-item-desktop" data-page="classic">Classic</a><a href="./links/" class="nav-item-desktop">Links <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a></div>
+            <button type="button" class="nav-icon-container mobile-menu-btn" id="previewMenuButton" aria-label="メニューを開く" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMobileMenu()"><i data-lucide="menu" class="w-5 h-5"></i></button>
         </div>
-        
-        <div class="nav-links-mobile" id="mobileMenu">
-            <a href="#singing" onclick="handleNavClick(event, 'singing')" class="nav-item-mobile">Singing</a>
-            <a href="#shorts" onclick="handleNavClick(event, 'shorts')" class="nav-item-mobile">Shorts</a>
-            <a href="#game" onclick="handleNavClick(event, 'game')" class="nav-item-mobile">Game</a>
-            <a href="#visual" onclick="handleNavClick(event, 'visual')" class="nav-item-mobile">Visual</a>
-            <a href="https://beacons.ai/emupi2020" target="_blank" onclick="toggleMobileMenu()" class="nav-item-mobile flex items-center gap-2">Classic <i data-lucide="history" class="w-4 h-4 opacity-50"></i></a>
-            <a href="#" onclick="handleNavClick(event, 'home'); openModal('pointModal')" class="nav-item-mobile text-[#2997ff]">P's Program</a>
-        </div>
+        <div class="nav-links-mobile" id="mobileMenu"><a href="#home" onclick="handleNavClick(event, 'home')" class="nav-item-mobile" data-page="home">Home</a><a href="#singing" onclick="handleNavClick(event, 'singing')" class="nav-item-mobile" data-page="singing">Singing</a>
+<a href="#shorts" onclick="handleNavClick(event, 'shorts')" class="nav-item-mobile" data-page="shorts">Shorts</a>
+<a href="#game" onclick="handleNavClick(event, 'game')" class="nav-item-mobile" data-page="game">Game</a>
+<a href="#visual" onclick="handleNavClick(event, 'visual')" class="nav-item-mobile" data-page="visual">Visual</a><span class="preview-nav-divider" aria-hidden="true"></span><a href="#points" onclick="handleNavClick(event, 'points')" class="nav-item-mobile" data-page="points">P's Program</a><a href="#classic" onclick="handleNavClick(event, 'classic')" class="nav-item-mobile" data-page="classic">Classic</a><a href="./links/" class="nav-item-mobile">Links <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a></div>
     </nav>
 
     <!-- 1. HOME PAGE -->
@@ -279,124 +271,29 @@
             </div>
         </div>
 
-        <!-- Home Grid -->
-        <div id="home-grid" class="home-grid-section">
-            <div class="home-grid">
-                
-                <!-- 1. Singing Card -->
-                <div class="tile-card" onclick="switchPage('singing')">
-                    <div class="tile-text-area">
-                        <p class="tile-eyebrow text-blue-400">Vocal Impression</p>
-                        <h3 class="tile-title">Singing</h3>
-                        <p class="tile-desc">声が織りなすエンターテインメント。</p>
-                    </div>
-                    <div class="tile-links">
-                        <a href="#" onclick="event.preventDefault(); switchPage('singing')" class="apple-link">さらに詳しく <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
-                    </div>
-                    <div class="tile-image-container">
-                        <!-- Image: Stand Microphone -->
-                        <img src="./assets/images/singing_cover.png" class="tile-img-cover" alt="Singing Microphone" onerror="this.src='https://images.unsplash.com/photo-1558584673-c834fb1cc3ca?q=80&w=2000&auto=format&fit=crop'; this.onerror=null;">
-                    </div>
-                </div>
-
-                <!-- 2. Shorts Card -->
-                <div class="tile-card" onclick="switchPage('shorts')">
-                    <div class="tile-text-area">
-                        <p class="tile-eyebrow text-orange-400">Creation</p>
-                        <h3 class="tile-title">Short Clips</h3>
-                        <p class="tile-desc">日常の切り抜き、ネタ動画、そして歌。</p>
-                    </div>
-                    <div class="tile-links">
-                        <a href="#" onclick="event.preventDefault(); switchPage('shorts')" class="apple-link">さらに詳しく <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
-                    </div>
-                    <div class="tile-image-container">
-                        <!-- Image: Neon/Creative -->
-                        <img src="./assets/images/shorts_cover.png" class="tile-img-cover" alt="Shorts Creation" onerror="this.src='https://images.unsplash.com/photo-1533750516457-a7f992034fec?q=80&w=2000&auto=format&fit=crop'; this.onerror=null;">
-                    </div>
-                </div>
-
-                <!-- 3. Game Card -->
-                <div class="tile-card" onclick="switchPage('game')">
-                    <div class="tile-text-area">
-                        <p class="tile-eyebrow text-red-500">IQ3 Character</p>
-                        <h3 class="tile-title">Game</h3>
-                        <p class="tile-desc">「サンちゃん」によるゲーム実況。</p>
-                    </div>
-                    <div class="tile-links">
-                        <a href="#" onclick="event.preventDefault(); switchPage('game')" class="apple-link">さらに詳しく <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
-                    </div>
-                    <div class="tile-image-container">
-                        <!-- Image: Gaming Controller -->
-                        <img src="./assets/images/game_cover.png" class="tile-img-cover" alt="Gaming Controller" onerror="this.src='https://images.unsplash.com/photo-1605901309584-818e25960b8f?q=80&w=2000&auto=format&fit=crop'; this.onerror=null;">
-                    </div>
-                </div>
-
-                <!-- 4. Visual Card -->
-                <div class="tile-card" onclick="switchPage('visual')">
-                    <div class="tile-text-area">
-                        <p class="tile-eyebrow text-pink-400">Lifestyle</p>
-                        <h3 class="tile-title">Visual</h3>
-                        <p class="tile-desc">日常、そしてメイン歌マネ以外の<br>えむぴーの裏側。</p>
-                    </div>
-                    <div class="tile-links">
-                        <a href="#" onclick="event.preventDefault(); switchPage('visual')" class="apple-link">さらに詳しく <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
-                    </div>
-                    <div class="tile-image-container">
-                        <!-- Image: App Icons 3D -->
-                        <img src="./assets/images/visual_cover.png" class="tile-img-cover" alt="Daily Visual" onerror="this.src='https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=2000&auto=format&fit=crop'; this.onerror=null;">
-                    </div>
-                </div>
-
-                <!-- 5. Classic Card -->
-                <div class="tile-card" onclick="window.open('https://beacons.ai/emupi2020', '_blank')">
-                    <div class="tile-text-area">
-                        <p class="tile-eyebrow text-gray-400">Archive</p>
-                        <h3 class="tile-title">Classic</h3>
-                        <p class="tile-desc">The original link-in-bio page.</p>
-                    </div>
-                    <div class="tile-links">
-                        <a href="#" onclick="event.preventDefault(); copyToClipboard('https://beacons.ai/emupi2020')" class="apple-link">コピー <i data-lucide="copy" class="w-4 h-4"></i></a>
-                        <a href="https://beacons.ai/emupi2020" target="_blank" class="apple-link">サイトを開く <i data-lucide="external-link" class="w-4 h-4"></i></a>
-                    </div>
-                    <div class="tile-image-container">
-                        <img src="./assets/images/classic_cover.png" class="tile-img-cover" alt="Classic" onerror="this.src='https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=2076&auto=format&fit=crop'; this.onerror=null;">
-                    </div>
-                </div>
-
-                <!-- 6. P's Program Card -->
-                <div class="tile-card" onclick="openModal('pointModal')">
-                    <div class="tile-text-area">
-                        <p class="tile-eyebrow text-[#2997ff]">Membership</p>
-                        <h3 class="tile-title">P's Program</h3>
-                        <p class="tile-desc">ファンとの特別な繋がり。<br>ポイントで限定特典をゲット。</p>
-                    </div>
-                    <div class="tile-links">
-                        <a href="#" onclick="event.preventDefault(); openModal('pointModal')" class="apple-link">さらに詳しく <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
-                    </div>
-                    <div class="tile-image-container">
-                        <img src="./assets/images/point_cover.png" class="tile-img-cover" alt="Membership" onerror="this.src='https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?q=80&w=2000&auto=format&fit=crop'; this.onerror=null;">
-                    </div>
-                </div>
-
-            </div>
-        </div>
+<div id="home-grid" class="preview-home">
+<section class="preview-block activity-block" aria-labelledby="activity-title"><div class="section-heading"><div><h2 id="activity-title">Latest Activity</h2></div><button class="preview-text-link" onclick="switchPage('activity')">すべて見る <i data-lucide="chevron-right"></i></button></div><div data-activity-list data-limit="3" class="activity-list"><p class="activity-empty">更新情報を読み込み中…</p></div></section>
+<section class="preview-block chapters-block" aria-labelledby="chapters-title"><div class="section-heading"><div><h2 id="chapters-title">Contents</h2></div></div><div class="chapter-grid"><a href="#singing" onclick="handleNavClick(event,'singing')" class="chapter-card chapter-singing"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/images/home-covers/singing-dark.png"><img src="./assets/images/home-covers/singing-light.png" width="1536" height="1024" loading="lazy" decoding="async" alt="Singing"></picture><span class="chapter-arrow"><i data-lucide="arrow-up-right"></i></span></a>
+<a href="#shorts" onclick="handleNavClick(event,'shorts')" class="chapter-card chapter-shorts"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/images/home-covers/shorts-dark.png"><img src="./assets/images/home-covers/shorts-light.png" width="1536" height="1024" loading="lazy" decoding="async" alt="Shorts"></picture><span class="chapter-arrow"><i data-lucide="arrow-up-right"></i></span></a>
+<a href="#game" onclick="handleNavClick(event,'game')" class="chapter-card chapter-game"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/images/home-covers/game-dark.png"><img src="./assets/images/home-covers/game-light.png" width="1536" height="1024" loading="lazy" decoding="async" alt="Game"></picture><span class="chapter-arrow"><i data-lucide="arrow-up-right"></i></span></a>
+<a href="#visual" onclick="handleNavClick(event,'visual')" class="chapter-card chapter-visual"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/images/home-covers/visual-dark.png"><img src="./assets/images/home-covers/visual-light.png" width="1536" height="1024" loading="lazy" decoding="async" alt="Visual"></picture><span class="chapter-arrow"><i data-lucide="arrow-up-right"></i></span></a></div></section>
+<section class="preview-block more-block" aria-labelledby="more-title"><div class="section-heading"><div><h2 id="more-title">More</h2></div></div><div class="quiet-grid"><a class="quiet-card" href="#points" onclick="handleNavClick(event,'points')"><span class="quiet-icon"><i data-lucide="heart"></i></span><span><strong>P's Program</strong><small>ファン特典・ポイント制度</small></span><i data-lucide="chevron-right"></i></a><a class="quiet-card" href="#classic" onclick="handleNavClick(event,'classic')"><span class="quiet-icon"><i data-lucide="history"></i></span><span><strong>Classic</strong><small>旧公式サイト</small></span><i data-lucide="chevron-right"></i></a>
+<a class="quiet-card" href="./links/"><span class="quiet-icon"><i data-lucide="link"></i></span><span><strong>Social Links</strong><small>各SNS・配信先の一覧</small></span><i data-lucide="arrow-up-right"></i></a></div></section></div>
     </main>
 
     <!-- 2. SINGING PAGE -->
     <main id="singing" class="page-section">
         <div class="category-header">
             <h2 class="category-title">Singing</h2>
-            <p class="category-desc">歌マネ、ライブ配信、そしてオリジナル楽曲。<br>声が織りなすエンターテインメント。</p>
         </div>
-        
+
         <div class="home-grid-section">
             <div class="home-grid">
                 <!-- TikTok Live -->
                 <div class="tile-card">
                     <div class="tile-text-area">
-                        <p class="tile-eyebrow text-blue-400">Live Streaming</p>
                         <h3 class="tile-title">TikTok Live</h3>
-                        <p class="tile-desc">山ピーの歌マネ生配信。<br>リアルタイムで楽しむならここ。</p>
+                        <p class="tile-desc">山ピーの歌マネ生配信</p>
                     </div>
                     <div class="tile-links">
                          <a href="https://tiktok.com/@emupi2020/live" target="_blank" class="apple-link">配信を見る <i data-lucide="play" class="w-4 h-4"></i></a>
@@ -410,9 +307,8 @@
                 <!-- YouTube -->
                 <div class="tile-card">
                     <div class="tile-text-area">
-                        <p class="tile-eyebrow text-red-500">Music Videos</p>
                         <h3 class="tile-title">YouTube</h3>
-                        <p class="tile-desc">「歌ってみた」動画やMVを公開中。</p>
+                        <p class="tile-desc">歌ってみた・MV</p>
                     </div>
                     <div class="tile-links">
                          <a href="https://www.youtube.com/channel/UCX11WQxDo6ozr8QtomtFXkA" target="_blank" class="apple-link">Go to Channel <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
@@ -421,13 +317,12 @@
                          <img src="./assets/images/singing_youtube.png" class="tile-img-cover" alt="YouTube" onerror="this.src='https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=2070&auto=format&fit=crop'; this.onerror=null;">
                     </div>
                 </div>
-                
+
                 <!-- Vida Loca -->
                 <div class="tile-card col-span-1 md:col-span-2">
                      <div class="tile-text-area">
-                        <p class="tile-eyebrow text-purple-400">Latest Single</p>
                         <h3 class="tile-title">Vida Loca</h3>
-                        <p class="tile-desc">熱い夏の夜、燃え上がるような恋愛模様を描いた一曲。</p>
+                        <p class="tile-desc">オリジナル楽曲</p>
                     </div>
                     <div class="tile-links">
                          <a href="https://www.youtube.com/watch?v=X3uVT49d5TI" target="_blank" class="apple-link">Watch MV <i data-lucide="play-circle" class="w-4 h-4"></i></a>
@@ -446,16 +341,14 @@
     <main id="shorts" class="page-section">
         <div class="category-header">
             <h2 class="category-title">Shorts</h2>
-            <p class="category-desc">日常の切り抜き、ネタ動画、そして歌。</p>
         </div>
         <div class="home-grid-section">
             <div class="home-grid">
                 <!-- Main Account -->
                 <div class="tile-card">
                     <div class="tile-text-area">
-                        <p class="tile-eyebrow text-orange-400">TikTok</p>
                         <h3 class="tile-title">Main Account</h3>
-                        <p class="tile-desc">歌、ネタ、メインの活動。</p>
+                        <p class="tile-desc">歌・ネタ動画</p>
                     </div>
                     <div class="tile-links">
                         <a href="https://tiktok.com/@emupi2020" target="_blank" class="apple-link">Open TikTok <i data-lucide="external-link" class="w-4 h-4"></i></a>
@@ -468,9 +361,8 @@
                 <!-- Sub Account -->
                 <div class="tile-card">
                     <div class="tile-text-area">
-                        <p class="tile-eyebrow text-orange-400">TikTok</p>
                         <h3 class="tile-title">Sub Account</h3>
-                        <p class="tile-desc">日常、ゆるい動画。</p>
+                        <p class="tile-desc">日常動画</p>
                     </div>
                     <div class="tile-links">
                         <a href="https://www.tiktok.com/@emupi202020_2nd" target="_blank" class="apple-link">Open TikTok <i data-lucide="external-link" class="w-4 h-4"></i></a>
@@ -487,13 +379,11 @@
     <main id="game" class="page-section">
         <div class="category-header">
             <h2 class="category-title">Game</h2>
-            <p class="category-desc">叫び声注意！？<br>IQ低いキャラ「サンちゃん」の実況。</p>
         </div>
         <div class="home-grid-section">
              <div class="home-grid">
                 <div class="tile-card col-span-1 md:col-span-2">
                      <div class="tile-text-area">
-                        <p class="tile-eyebrow text-red-500">YouTube Gaming</p>
                         <h3 class="tile-title">サンちゃん。【IQ3な実況】</h3>
                         <p class="tile-desc">ポケカ開封などをあほっぽく配信中。<br>ゲームはあまりしていません。</p>
                     </div>
@@ -512,16 +402,14 @@
     <main id="visual" class="page-section">
         <div class="category-header">
             <h2 class="category-title">Visual & SNS</h2>
-            <p class="category-desc">もうひとつの顔、そして日常。</p>
         </div>
         <div class="home-grid-section">
             <div class="home-grid">
                 <!-- Emuko -->
                 <div class="tile-card">
                      <div class="tile-text-area">
-                        <p class="tile-eyebrow text-pink-400">Crossdress</p>
                         <h3 class="tile-title">Emuko</h3>
-                        <p class="tile-desc">女装キャラクター「Emuko」専用Instagram。</p>
+                        <p class="tile-desc">Emuko専用Instagram</p>
                     </div>
                     <div class="tile-links">
                         <a href="https://www.instagram.com/emuko202020" target="_blank" class="apple-link">View Gallery <i data-lucide="instagram" class="w-4 h-4"></i></a>
@@ -530,7 +418,7 @@
                         <img src="./assets/images/visual_emuko.png" class="tile-img-cover" alt="Emuko Placeholder" onerror="this.src='https://images.unsplash.com/photo-1520975682072-9f82d3de7d15?q=80&w=2000&auto=format&fit=crop&crop=faces'; this.onerror=null;">
                     </div>
                 </div>
-                
+
                 <!-- SNS List -->
                 <div class="tile-card" style="justify-content: center;">
                     <div class="tile-content" style="padding-bottom: 40px;">
@@ -555,26 +443,8 @@
         </div>
     </main>
 
-    <!-- 6. P's Program Modal -->
-    <div id="pointModal" class="overlay-bg" onclick="closeModal(event)">
-        <div class="modal-card wide flex flex-col" onclick="event.stopPropagation()">
-            <div class="flex justify-between items-center mb-8">
-                <div>
-                    <p class="text-xs font-bold text-blue-400 uppercase tracking-widest mb-1">Official Membership</p>
-                    <h3 class="text-3xl font-bold">P's Program</h3>
-                </div>
-                <button onclick="closeAllModals()" class="w-8 h-8 rounded-full bg-gray-500/20 flex items-center justify-center hover:bg-gray-500/40 transition-colors">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Tabs -->
-            <div class="tabs">
-                <button onclick="switchTab('about')" class="tab-btn active" id="btn-about">About</button>
-                <button onclick="switchTab('earn')" class="tab-btn" id="btn-earn">How to Earn</button>
-                <button onclick="switchTab('exchange')" class="tab-btn" id="btn-exchange">Exchange</button>
-                <button onclick="switchTab('note')" class="tab-btn" id="btn-note">Policy</button>
-            </div>
+    <main id="points" class="page-section preview-subpage"><header class="preview-subhead"><h1>P's Program</h1></header><div class="program-panel">            <!-- Tabs -->
+            <div class="program-tabs" role="group" aria-label="P's Programの項目"><button type="button" onclick="switchTab('about')" class="tab-btn program-tab active" id="btn-about" aria-pressed="true"><i data-lucide="heart"></i><strong>About</strong><small>プログラムについて</small></button><button type="button" onclick="switchTab('earn')" class="tab-btn program-tab" id="btn-earn" aria-pressed="false"><i data-lucide="trophy"></i><strong>Points</strong><small>ポイント・MVP</small></button><button type="button" onclick="switchTab('exchange')" class="tab-btn program-tab" id="btn-exchange" aria-pressed="false"><i data-lucide="gift"></i><strong>Rewards</strong><small>特典・交換方法</small></button><button type="button" onclick="switchTab('note')" class="tab-btn program-tab" id="btn-note" aria-pressed="false"><i data-lucide="book-open"></i><strong>Guide</strong><small>ご利用にあたって</small></button></div>
 
             <!-- Content: About -->
             <div id="about" class="tab-content active">
@@ -625,7 +495,7 @@
                             <h4 class="font-bold text-lg">ギフター様 <span class="text-xs font-normal opacity-70 ml-2">(上位20名/月)</span></h4>
                         </div>
                         <p class="text-xs opacity-80 mb-4">TikTokライブ内でのギフトの"月毎の合計数"によって決定します。</p>
-                        
+
                         <div class="space-y-2 text-sm">
                             <div class="flex justify-between items-center"><span class="font-bold">★ 1位</span><span class="font-bold">80🅿︎</span></div>
                             <div class="flex justify-between items-center"><span class="font-bold">★ 2位</span><span class="font-bold">75🅿︎</span></div>
@@ -636,7 +506,7 @@
                             <div class="flex justify-between items-center text-sm opacity-60"><span>16位 ～ 20位</span><span>5🅿︎</span></div>
                         </div>
                     </div>
-                    
+
                     <div class="text-center text-xs opacity-60">
                         <p>※該当者様へは翌月中に集計し、公式LINEにてご連絡・付与いたします。</p>
                     </div>
@@ -647,7 +517,7 @@
             <div id="exchange" class="tab-content">
                 <div class="mb-6">
                     <p class="text-sm opacity-80 mb-4">貯まった🅿︎ポイントは以下のプレゼントと交換できます。</p>
-                    
+
                     <div class="space-y-3">
                         <div class="flex items-center gap-4 p-4 border border-[var(--card-border)] rounded-2xl bg-white dark:bg-white/5 shadow-sm">
                             <div class="bg-blue-600 text-white w-12 h-12 rounded-xl flex flex-col items-center justify-center flex-shrink-0">
@@ -698,14 +568,14 @@
                         公式LINEを追加する
                     </a>
                 </div>
-                
+
                 <p class="text-xs text-center opacity-60">
                     ※交換は月2回まで可能です。<br>
                     ※プレゼントは申請翌月中にお渡しします。<br>
                     ※ポイントは貯めておくことも可能です。
                 </p>
             </div>
-             
+
              <!-- Content: Note -->
              <div id="note" class="tab-content">
                 <div class="space-y-6">
@@ -725,8 +595,9 @@
                 </div>
             </div>
 
-        </div>
-    </div>
+</div></main>
+    <main id="activity" class="page-section preview-subpage"><header class="preview-subhead"><h1>Latest Activity</h1></header><div class="program-panel"><div data-activity-list class="activity-list"><p class="activity-empty">更新情報を読み込み中…</p></div></div></main>
+    <main id="classic" class="page-section preview-subpage"><header class="preview-subhead"><h1>Classic</h1></header><div class="program-panel"><a href="https://beacons.ai/emupi2020" target="_blank" rel="noopener noreferrer" class="archive-feature"><img src="./assets/images/classic_cover.png" alt="" loading="lazy"><span><strong>旧プロフィールサイト</strong><small>旧リンク集のアーカイブ</small><span class="preview-text-link">旧サイトを開く <i data-lucide="arrow-up-right"></i></span></span></a></div></main>
 
     <!-- Music Details Modal -->
     <div id="musicModal" class="overlay-bg" onclick="closeAllModals()"></div>
@@ -765,18 +636,18 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            
+
             <div class="space-y-6 text-sm overflow-y-auto pr-2">
                 <div class="bg-[var(--list-hover)] p-4 rounded-xl">
                     <h4 class="font-bold mb-1">【SingKing】</h4>
                     <a href="https://m.youtube.com/c/singkingkaraoke/featured" target="_blank" class="text-blue-500 hover:underline break-all">https://m.youtube.com/c/singkingkaraoke/featured</a>
                 </div>
-                
+
                 <div class="bg-[var(--list-hover)] p-4 rounded-xl">
                     <h4 class="font-bold mb-1">【JPOP Karaoke】</h4>
                     <a href="https://m.youtube.com/channel/UCTT44jmy7-pIGKpy-Ih8NyA" target="_blank" class="text-blue-500 hover:underline break-all">https://m.youtube.com/channel/UCTT44jmy7-pIGKpy-Ih8NyA</a>
                 </div>
-                
+
                 <div class="bg-[var(--list-hover)] p-4 rounded-xl">
                     <h4 class="font-bold mb-1">【カラオケ歌っちゃ王】</h4>
                     <a href="https://m.youtube.com/channel/UC1tk9F5-MGXEq4LWnjmrtpA" target="_blank" class="text-blue-500 hover:underline break-all">https://m.youtube.com/channel/UC1tk9F5-MGXEq4LWnjmrtpA</a>
@@ -786,7 +657,7 @@
                     <h4 class="font-bold mb-1">【TJ KARAOKE TJ 노래방 공식 유튜브채널】</h4>
                     <a href="https://m.youtube.com/channel/UCZUhx8ClCv6paFW7qi3qljg" target="_blank" class="text-blue-500 hover:underline break-all">https://m.youtube.com/channel/UCZUhx8ClCv6paFW7qi3qljg</a>
                 </div>
-                
+
                 <div class="text-center pt-2 opacity-80 leading-relaxed">
                     配信内での使用音源は全て上記フリー音源、<br>またはNCS楽曲のみ使用しております。
                 </div>
@@ -795,8 +666,8 @@
     </div>
 
     <!-- Footer -->
-    <footer class="site-footer"><p>&copy; 2025 Emupi Official. All rights reserved.</p></footer>
-    
+    <footer class="site-footer preview-footer"><a href="./links/">Social Links</a><span>·</span><a href="#classic" onclick="handleNavClick(event,'classic')">Classic</a><span>·</span><a href="#points" onclick="handleNavClick(event,'points')">P's Program</a><p>&copy; 2026 Emupi Official.</p></footer>
+
     <!-- Toast -->
     <div id="toast" class="toast">
         <div class="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center">
@@ -810,7 +681,7 @@
 
         // --- Random TikTok Video Logic ---
         const tiktokVideos = [
-            "https://www.tiktok.com/@emupi2020/video/6986594026992995586", 
+            "https://www.tiktok.com/@emupi2020/video/6986594026992995586",
             "https://www.tiktok.com/@emupi2020/video/6991234567890123456",
             "https://www.tiktok.com/@emupi2020/video/7009876543210987654"
         ];
@@ -826,88 +697,34 @@
         }
 
         // --- SPA Logic ---
+function setPreviewMenu(open) {
+    const menu = document.getElementById("mobileMenu");
+    const button = document.getElementById("previewMenuButton");
+    menu.classList.toggle("open", open);
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
+    button.innerHTML = '<i data-lucide="'+(open?"x":"menu")+'" class="w-5 h-5"></i>';
+    if (window.lucide) lucide.createIcons();
+    document.body.style.overflow = open ? "hidden" : "";
+}
 function switchPage(pageId, updateHash = true) {
-    document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
-    document.getElementById(pageId).classList.add('active');
-    syncHeroPlayback();
-
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-
-    const menu = document.getElementById('mobileMenu');
-    if (menu) menu.classList.remove('open');
-
-    window.scrollTo(0, 0);
-
-const params = new URLSearchParams(window.location.search);
-
-if (updateHash && params.get('points') !== '1') {
-    if (history.pushState) {
-        history.pushState(null, null, '#' + pageId);
-    } else {
-        location.hash = '#' + pageId;
-    }
-}
-
-    document.body.style.overflow = '';
-}
-        function handleNavClick(event, pageId) {
-            event.preventDefault();
-            switchPage(pageId);
-        }
-
-window.addEventListener('popstate', () => {
-    const hash = window.location.hash.substring(1);
-
-    // 🅿 P's Programへの直リンク
-    if (hash === 'points') {
-        switchPage('home', false);
-
-        setTimeout(() => {
-            openModal('pointModal');
-        }, 0);
-
-        return;
-    }
-
+    const target = document.getElementById(pageId);
+    if (!target || !target.classList.contains("page-section")) pageId = "home";
     closeAllModals();
-
-    if (hash && document.getElementById(hash)) {
-        switchPage(hash, false);
-    } else {
-        switchPage('home', false);
-    }
-});
-
-window.addEventListener('DOMContentLoaded', () => {
-    const params = new URLSearchParams(window.location.search);
-    const hash = window.location.hash.substring(1);
-
-    // 🅿 P's Programへの直リンク
-    if (params.get('points') === '1') {
-        switchPage('home', false);
-
-        setTimeout(() => {
-            openModal('pointModal');
-        }, 100);
-
-        return;
-    }
-
-    if (hash && document.getElementById(hash)) {
-        switchPage(hash, false);
-    } else {
-        switchPage('home', false);
-    }
-});
-
-        function toggleMobileMenu() { 
-            const menu = document.getElementById('mobileMenu');
-            if(menu) {
-                menu.classList.toggle('open'); 
-            } else {
-                console.error("Mobile menu element not found");
-            }
-        }
+    setPreviewMenu(false);
+    document.querySelectorAll(".page-section").forEach(el => el.classList.toggle("active", el.id === pageId));
+    document.querySelectorAll("[data-page]").forEach(el => {if(el.dataset.page === pageId) el.setAttribute("aria-current","page"); else el.removeAttribute("aria-current");});
+    syncHeroPlayback();
+    window.scrollTo({top:0,behavior:"instant"});
+    if(updateHash && location.hash !== "#"+pageId) history.pushState(null,"","#"+pageId);
+}
+function handleNavClick(event,pageId){event.preventDefault();switchPage(pageId);}
+function routePreview(){const params=new URLSearchParams(location.search);switchPage(location.hash.slice(1)||(params.get("points")==="1"?"points":"home"),false);}
+window.addEventListener("popstate",routePreview);
+window.addEventListener("DOMContentLoaded",routePreview);
+function toggleMobileMenu(){setPreviewMenu(!document.getElementById("mobileMenu").classList.contains("open"));}
+window.matchMedia("(min-width: 835px)").addEventListener("change",e=>{if(e.matches)setPreviewMenu(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("mobileMenu").classList.contains("open")){setPreviewMenu(false);document.getElementById("previewMenuButton").focus();}});
 
         // Modal System
         function openModal(cardId, overlayId) {
@@ -921,31 +738,32 @@ window.addEventListener('DOMContentLoaded', () => {
 
             if (overlay) overlay.classList.add('active');
             if (card) card.classList.add('active');
-            
+
             document.body.style.overflow = 'hidden';
         }
 
         function closeAllModals() {
             document.querySelectorAll('.overlay-bg').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.modal-card').forEach(el => el.classList.remove('active'));
-            
+
             document.body.style.overflow = '';
         }
-        
+
         function closeModal(event) {
             if (event.target.classList.contains('overlay-bg')) closeAllModals();
         }
 
         // Tabs
         function switchTab(tabId) {
-            const container = document.querySelector('.modal-card.active'); 
+            const container = document.querySelector('#points.active .program-panel') || document.querySelector('.modal-card.active');
             if (!container) return;
-            
+
             container.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             container.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            
+
             document.getElementById(tabId).classList.add('active');
             document.getElementById('btn-' + tabId).classList.add('active');
+            container.querySelectorAll('.program-tab').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.id==='btn-'+tabId)));
         }
 
         // Clipboard
@@ -1090,15 +908,7 @@ window.addEventListener('DOMContentLoaded', () => {
         </div></div>
       </dialog>
     </template>
-    <script type="module">
-        const inviteSource = new URL(location.href).searchParams.get('from');
-        if (inviteSource === 'tiktok') {
-            import('./assets/pococha-invite/invite.mjs?v=16')
-                .then(({ showPocochaInvitation }) => showPocochaInvitation())
-                .catch(error => console.error('Pococha invitation could not open', error));
-        }
-    </script>
+
+<script src="./activity.js" defer></script>
 </body>
 </html>
-
-
