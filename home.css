@@ -71,6 +71,18 @@
 .section-heading .preview-text-link{margin:0;min-height:32px}
 .chapter-grid{gap:12px}
 .chapter-card{min-height:0;aspect-ratio:3/2;border-radius:16px}
+.chapter-singing{--led:url("./assets/images/home-covers/led/singing.svg")}
+.chapter-shorts{--led:url("./assets/images/home-covers/led/shorts.svg")}
+.chapter-game{--led:url("./assets/images/home-covers/led/game.svg")}
+.chapter-visual{--led:url("./assets/images/home-covers/led/visual.svg")}
+.chapter-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--led) center/cover no-repeat;
+  opacity:.48;
+}
+@media (prefers-color-scheme:dark){
+  .chapter-card::after{mix-blend-mode:screen;opacity:.86}
+}
 .chapter-arrow{top:auto;bottom:16px;right:16px;width:26px;height:26px;background:transparent;backdrop-filter:none}
 .more-block{margin-top:28px!important}
 .quiet-grid{grid-template-columns:1fr;gap:0}

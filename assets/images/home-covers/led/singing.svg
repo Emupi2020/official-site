@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+  <defs>
+    <clipPath id="wall"><path d="M0 0H145Q102 60 133 107L151 130L195 161Q196 177 224 205Q221 219 237 221L242 237L230 248L225 320H0Z M204 0H480V320H387L407 272L375 235L327 185L315 180L248 94Z"/></clipPath>
+    <filter id="led" filterUnits="userSpaceOnUse" x="0" y="0" width="480" height="320" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12" result="halo"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="light"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="edge"/>
+      <feMerge>
+        <feMergeNode in="halo"/><feMergeNode in="halo"/><feMergeNode in="halo"/>
+        <feMergeNode in="light"/><feMergeNode in="light"/>
+        <feMergeNode in="edge"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g clip-path="url(#wall)">
+    <path fill="none" stroke="#159bff" stroke-width="2.1" stroke-linejoin="round" filter="url(#led)" d="M6 188H35V202Q35 215 45 215Q55 215 55 202C55 176 6 163 6 129Q6 91 45 91Q84 91 84 128V139H56V128Q56 116 46 116Q35 116 35 129C35 148 85 163 85 201Q85 244 45 244Q6 244 6 203Z M86 93H114V242H86Z M117 93H145L171 171V93H197V242H169L142 164V242H117Z M199 130V202Q199 244 235 244H255 M232 99Q287 72 287 134H259 M291 93H312V242H291Z M315 93H342L368 171V93H393V242H366L338 164V242H315Z M395 202V133Q395 91 435 91Q474 91 474 132V144H445V130Q445 116 435 116Q424 116 424 130V201Q424 216 435 216Q445 216 445 201V184H433V159H474V242H458L455 227Q450 244 429 244Q395 244 395 202Z"/>
+  </g>
+</svg>

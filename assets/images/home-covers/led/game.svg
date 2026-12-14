@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+  <defs>
+    <clipPath id="wall"><path d="M0 0H480V320H385Q385 226 347 139Q339 122 311 122H163Q139 123 129 144Q98 212 94 320H0Z"/></clipPath>
+    <filter id="led" filterUnits="userSpaceOnUse" x="0" y="0" width="480" height="320" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12" result="halo"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="light"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation=".65" result="edge"/>
+      <feMerge>
+        <feMergeNode in="halo"/><feMergeNode in="halo"/><feMergeNode in="halo"/>
+        <feMergeNode in="light"/><feMergeNode in="light"/>
+        <feMergeNode in="edge"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g clip-path="url(#wall)">
+    <path fill="none" stroke="#ff253e" stroke-width="2.1" stroke-linejoin="round" filter="url(#led)" d="M122 101H91Q88 81 73 81Q49 81 49 122Q49 162 72 162Q90 162 90 136H70V113H122Q125 189 72 189C35 189 14 163 14 122C14 81 36 55 73 55Q117 55 122 101Z M113 186L156 58H198L243 186 M166 124L177 88L189 124 M239 186V58H278L304 108L330 58H370V186H336V107L306 167L273 107V186 M381 58H462V81H415V103H459V127H415V159H467V186H381Z"/>
+  </g>
+</svg>
