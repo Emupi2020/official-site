@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>直リク券｜レビュー</title>
+<style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#222225;--muted:#69696e;--line:#dfdfe3;--action:#006bd6;--soft:#edf5ff;--plus:#087c48;--red:#bd3636}
+@media(prefers-color-scheme:dark){:root{--paper:#000;--ink:#f4f4f6;--muted:#a2a2ab;--line:#323236;--action:#55aaff;--soft:#10263f;--plus:#5fd595;--red:#ff8585}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Yu Gothic UI',sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;min-height:44px;touch-action:manipulation}
+button:active{opacity:.6}button:focus-visible,select:focus-visible{outline:2px solid var(--action)}
+main,header,.review{max-width:510px;margin:auto;padding-inline:clamp(16px,5vw,24px)}
+main{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+header,.line,.review,.balance,.person,.actions,.links{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:52px;font-size:15px;font-weight:600}
+header button,.actions button,.links button,.review button{color:var(--action);font-size:14px}
+header button{display:flex;align-items:center;gap:5px}
+svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.04em;margin:16px 0 4px}h2{font-size:17px;margin:28px 0 8px}
+.note,.profile-menu-title,small{font-size:13px;font-weight:400;color:var(--muted)}
+.profile-menu-title{margin:28px 0 4px;font-size:14px}
+.request-menu .request-menu-link {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+}.profile-menu-icon {
+  order: -1;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+}
+.request-menu .request-menu-link{color:var(--ink);font-size:15px}
+.request-menu .ticket{color:var(--action)}
+.ticket strong{margin-left:auto;font-size:17px;font-weight:650}
+.ticket svg:first-child{width:20px;height:20px}
+.ticket svg:last-child{width:15px}
+.ticket{border-block:1px solid var(--line);margin:6px 0}
+.balance{padding:18px 0 16px;border-bottom:1px solid var(--line)}
+.balance strong{font-size:44px;line-height:1.2;letter-spacing:-.04em}
+.balance small{font-size:16px;margin-left:6px;color:var(--ink)}
+.balance svg{color:var(--action);width:30px;height:30px;margin-right:7px}
+.balance p{margin-top:6px}
+.request-list-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  border-bottom: 1px solid var(--border);
+}
+.request-list-tabs button {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 0;
+  box-shadow: inset 0 -2px transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+.request-list-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 -2px var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.request-list-tabs{grid-template-columns:repeat(3,1fr);--accent:var(--action);--border:var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+td,th{padding:14px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{padding:10px 0;color:var(--muted);font-size:12px;font-weight:400}
+td:first-child{color:var(--muted);font-size:13px;width:18%}
+td:nth-child(2){white-space:normal;line-height:1.4}
+td small{display:block;font-size:11px;margin-top:4px}
+td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:right;width:17%}
+td:nth-last-child(-n+2){font-size:16px;font-weight:600}
+.up{color:var(--plus)}.down,.actions .danger{color:var(--red)}
+.person{width:100%;text-align:left;min-height:68px;border-bottom:1px solid var(--line)}
+.person small{display:block;margin-top:3px}
+.person b{margin-left:auto}.person svg{color:var(--muted);width:16px}
+.actions{justify-content:flex-end;gap:18px;padding:6px 0;flex-wrap:wrap}
+.links{border-top:1px solid var(--line);margin-top:14px;padding-block:8px}
+select{border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--paper);width:100%;font-size:16px}
+#editor{padding:12px 0;border-bottom:1px solid var(--line)}
+#editor label{display:block;margin-bottom:7px;font-size:14px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.review{height:62px;font-size:12px;color:var(--muted)}
+.review select{width:auto;border:0;padding:0;font-size:14px;color:var(--ink);max-width:44%}
+.review button{margin-left:auto}
+@media(max-width:355px){td:nth-child(2){font-size:13px}.review{gap:5px}.review button,.review select{font-size:13px}}
+</style></head>
+<body>
+<svg style="display:none" aria-hidden="true"><symbol id="stub" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z"/><path d="M15 5v2m0 4v2m0 4v2M10 9v4.5a1.5 1.5 0 1 1-1.5-1.5H10M10 9l2 1"/></symbol><symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
+<header><span id="brand">🅿︎　歌まねリクエスト β版</span><button hidden id="back"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg>戻る</button><span id="who"></span></header>
+<main>
+<section id="menu" class="request-menu">
+<h1>リクエスト中の曲</h1><p class="note">リクエスト中の曲はありません。</p>
+<h2 class="profile-menu-title">プロフィール</h2>
+<button class="request-menu-link ticket" id="ticket"><svg><use href="#stub"/></svg>直リク券<strong id="amount"></strong><svg><use href="#arrow"/></svg></button>
+<button class="request-menu-link" disabled>ユーザー名の変更<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg></button>
+<button class="request-menu-link" disabled>お気に入り<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z"/></svg></button>
+<button class="request-menu-link" disabled>リクエスト履歴<span id="my-history-count"></span><svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V6m0 6h6m3-5v5l3 2"/></svg></button>
+<button class="request-menu-link" disabled>ログアウト<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4"/></svg></button>
+</section>
+<section id="historyPage" hidden>
+<h1>直リク券</h1>
+<div class="balance"><div><svg><use href="#stub"/></svg>現在の残高<p class="note" id="available"></p></div><div><strong id="balance"></strong><small>曲分</small></div></div>
+<h2>利用履歴</h2>
+<div class="request-list-tabs" role="group" aria-label="履歴の絞り込み"><button>すべて</button><button>付与</button><button>使用</button></div>
+<table><thead><tr><th>日付</th><th>内容</th><th>増減</th><th>残高</th></tr></thead><tbody id="records"></tbody></table>
+</section>
+<section id="admin" hidden>
+<h1>キープ保有者一覧</h1><p class="note">名前をタップして、リクエストサイトのアカウントを選択</p>
+<div id="people"></div>
+<h2>残高が0曲の人</h2><div id="zero"></div>
+<p role="status" id="notice" class="note"></p>
+</section>
+</main>
+<footer><div class="review"><span>レビュー用</span><select id="viewer" aria-label="表示するサンプル"><option value="a">あおい</option><option value="b">そら</option><option value="c">なぎ</option></select><button id="switcher">管理画面へ</button></div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const users={a:'あおい',b:'そら',c:'なぎ'};
+const holders=[
+ {name:'あお',user:'a',log:[['12/8','繰越残高',2],['12/10','リクエスト使用',-1],['12/11','手動調整',.5],['12/13','配信ギフト',1],['12/14','リクエスト使用',-1],['12/15','配信ギフト',2,'おまけ 0.5曲含む']]},
+ {name:'ナギさん',user:'',log:[['12/15','配信ギフト',.5]]},
+ {name:'そら',user:'b',log:[['12/13','配信ギフト',1],['12/15','リクエスト使用',-1]]}
+];
+const total=h=>h.log.reduce((n,r)=>n+r[2],0);
+const current=()=>holders.find(h=>h.user===$('viewer').value);
+const tabs=Array.from(document.querySelectorAll('.request-list-tabs button'));
+function records(i){
+ tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.setAttribute('aria-pressed',i===j)});
+ let n=0;
+ $('records').innerHTML=current().log.map(([day,label,v,note])=>{
+ n+=v;
+ if((i===1&&label!=='配信ギフト')||(i===2&&label!=='リクエスト使用'))return '';
+ const initial=label==='繰越残高';
+ return '<tr><td>'+day+'</td><td>'+label+(note?'<small>'+note+'</small>':'')+'</td><td class="'+(initial?'':v>0?'up':'down')+'">'+(initial?'—':(v>0?'＋':'−')+Math.abs(v))+'</td><td>'+n+'</td></tr>';
+ }).reverse().join('')||'<tr><td colspan="4">該当する履歴はありません。</td></tr>';
+}
+tabs.forEach((t,i)=>t.onclick=()=>records(i));
+function people(){
+ $('people').replaceChildren();$('zero').replaceChildren();
+ holders.forEach(h=>{
+ const row=document.createElement('button');row.className='person';
+ row.innerHTML='<span>'+h.name+'<small>'+(h.user?'連携先　'+users[h.user]:'未紐付け')+'</small></span><b>'+total(h)+'曲</b><svg><use href="#arrow"/></svg>';
+ $(total(h)?'people':'zero').append(row);
+ row.onclick=()=>{
+   const same=row.nextElementSibling?.id==='editor';$('editor')?.remove();if(same)return;
+   $('notice').textContent='';
+   const e=document.createElement('div');e.id='editor';
+   e.innerHTML='<label for="account">リクエストサイトのアカウント</label><select id="account"><option value="">選択してください</option></select><div class="actions">'+(h.user?'<button class="danger">解除</button>':'')+'<button id="cancel">やめる</button><button id="save">保存</button></div>';
+   row.after(e);
+   for(const [id,name] of Object.entries(users)){
+     const o=new Option(name,id);o.disabled=holders.some(x=>x!==h&&x.user===id);
+     if(o.disabled)o.text+='（紐付け済み）';$('account').add(o);
+   }
+   $('account').value=h.user;
+   const change=()=>{$('save').disabled=!$('account').value||$('account').value===h.user;$('save').style.opacity=$('save').disabled ? .4 : 1};
+   change();$('account').onchange=change;
+   const set=id=>{h.user=id;people();$('notice').textContent=id?h.name+' と '+users[id]+' を紐付けました。':h.name+' の紐付けを解除しました。'};
+   $('save').onclick=()=>set($('account').value);
+   $('cancel').onclick=()=>{e.remove();row.focus()};
+   if(h.user)e.querySelector('.danger').onclick=()=>set('');
+ };
+ });
+}
+function render(){
+ const admin=location.hash==='#admin',h=current(),detail=!!h&&location.hash==='#history';
+ $('admin').hidden=!admin;$('menu').hidden=admin||detail;$('historyPage').hidden=!detail;
+ $('viewer').hidden=admin;$('back').hidden=!detail;$('brand').hidden=detail;
+ $('who').textContent=admin?'管理者':users[$('viewer').value]+' さん';
+ $('ticket').hidden=!h;$('switcher').textContent=admin?'リスナー画面へ':'管理画面へ';
+ if(admin)people();
+ if(h){
+   const n=total(h);$('amount').textContent=n+'曲分';$('balance').textContent=n;
+   $('available').textContent=(n>=1?Math.floor(n)+'曲使えます':n?'1曲から使えます':'')+(n%1?'　0.5曲キープ中':'');
+   records(0);
+ }else{$('records').replaceChildren();$('amount').textContent=$('balance').textContent=$('available').textContent=''}
+ window.scrollTo(0,0);
+}
+$('ticket').onclick=()=>location.hash='history';
+$('back').onclick=()=>location.hash='menu';
+$('switcher').onclick=()=>location.hash=location.hash==='#admin'?'menu':'admin';
+$('viewer').onchange=()=>{if(!current())location.hash='menu';render()};
+window.onhashchange=render;render();
+</script></body></html>
+
