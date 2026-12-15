@@ -9,11 +9,11 @@ small,footer,.labels,#summary{font-size:13px;color:var(--sub)}
 .labels{min-height:40px;font-size:12px}.grid>:first-child{text-align:left;overflow-wrap:anywhere}.name{font-weight:600;color:inherit;min-height:62px;font-size:15px}.name:after{content:'›';margin-left:5px;color:var(--sub);font-weight:400}.name[aria-expanded=true]:after{content:'⌄'}.plus{color:var(--gain);font-weight:600}.use{background:var(--soft);font-size:15px}.dash{color:var(--sub)}.detail{background:var(--tint);border-radius:12px;padding:14px;margin:8px 0 14px;overflow-wrap:anywhere;font-size:14px}.detail input,.detail select{background:var(--base);font-size:16px;min-width:0;flex:1}.detail input{width:100%}.detail button{padding:0 4px}
 #search{width:100%;padding-left:14px}#alert{color:var(--red);font-size:14px;font-weight:600}#alert:not(:empty){margin-bottom:12px}#alert .detail{color:var(--ink);font-weight:400}summary{cursor:pointer;padding:10px 0}#extra{font-size:14px;color:var(--sub);margin-top:12px}footer{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}footer select{font-size:14px}
 #note:not(:empty){font-size:14px;background:var(--tint);padding:0 10px;margin:8px 0;border-radius:10px}hr{border:none;border-top:1px solid var(--line)}@media(max-width:360px){main{padding-inline:10px}.grid{grid-template-columns:minmax(0,1fr) 20% 21% 48px}.name{font-size:14px}}
-</style>
+.new{color:var(--gain);font-size:11px;display:inline-block;margin-left:4px}.record{padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink);overflow-wrap:anywhere}.record button{min-height:32px;font-size:13px}.record .pair{font-size:14px}.detail form{margin-top:6px}.detail form small:empty{display:none}#extra>details>summary{padding:14px 0;border-bottom:1px solid var(--line);color:var(--blue)}.name{line-height:1.4}footer p{width:100%;margin:0;font-size:12px}</style>
 <main><header><h1>直リク管理</h1><button id="add">＋ 新規登録</button></header><div id="summary"></div><div id="alert" role="alert"></div><div id="new"></div>
 <input id="search" type="search" placeholder="名前で検索" aria-label="名前で検索">
 <div id="note" role="status" class="pair"></div><div class="grid labels"><span>名前</span><span>本日獲得</span><span>残高</span><span>消化</span></div><div id="list"></div><div id="extra"></div>
-<footer>レビュー用<select id="view" aria-label="表示例"><option value="normal">付与完了</option><option value="unknown">本人確認</option><option value="error">取得失敗</option><option value="none">対象者なし</option></select><button id="reset">リセット</button></footer></main>
+<footer>レビュー用<select id="view" aria-label="表示例"><option value="normal">付与完了</option><option value="unknown">新規あり</option><option value="error">取得失敗</option><option value="none">対象者なし</option></select><button id="reset">リセット</button><p>サンプルデータ · 変更はこの端末の当日分だけに保存</p></footer></main>
 <script type="module">
 export const startDate='2020-01-01';
 export const jst=(ms=Date.now())=>new Date(ms+32400000).toISOString().slice(0,10);
@@ -135,30 +135,69 @@ $('view').onchange=e=>{location.hash=e.target.value;location.reload()};
 $('reset').onclick=()=>location.reload();
 s.aliases.set('サンプルA🌙','サンプルA');s.aliases.set('サンプルB🎤','サンプルB');
 if(mode!=='error')apply(s,{action:'import',day:today,time:'21:59:50',rows:mode==='none'?[]:[
-{name:'サンプルA🌙',coins:29500},{name:'サンプルB🎤',coins:20000},...(mode==='unknown'?[{name:'はじめてさん',coins:12000}]:[]),{name:'別アカウント',coins:6000}
+{name:'サンプルA🌙',coins:29500},{name:'サンプルB🎤',coins:20000},...(mode==='unknown'?[{name:'はじめてさん',coins:20000}]:[]),{name:'別アカウント',coins:9000}
 ]},1,stamp);
 const node=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
 const btn=(label,fn,cls='')=>{const e=node('button',label,cls);e.onclick=fn;return e};
 const pair=(...children)=>{const e=node('div','','pair');e.append(...children);return e};
 let open=null;
-const day=s.days.get(today);
+
+const key='dr-demo-v3-'+today+'-'+mode;
+let names=new Map();
+const display=n=>names.get(n)||n;
+const isNew=n=>!s.entries.some(e=>e.listener===n&&e.reason==='持ち越し')&&s.entries.some(e=>e.listener===n&&e.reason==='自動付与');
+const write=()=>{
+ try{localStorage.setItem(key,JSON.stringify({state:s,names},(_,v)=>v instanceof Map?{map:[...v]}:v))}
+ catch{$('alert').textContent='このブラウザでは変更を保存できません。'}
+};
+$('reset').onclick=()=>{try{localStorage.removeItem(key)}catch{}location.reload()};
+const d=s.days.get(today);
+for(const [index,r] of (d?.rows||[]).entries()){
+ if(!r.listener&&r.coins>=9500&&!r.duplicate&&!s.people.has(r.name))
+   apply(s,{action:'link',day:today,index,name:r.name,listener:r.name,create:true},s.revision+1,stamp);
+}
+try{
+ const data=JSON.parse(localStorage.getItem(key),(_,v)=>v&&Array.isArray(v.map)?new Map(v.map):v);
+ if(data){Object.assign(s,data.state);names=data.names}
+}catch{}
+function changeName(n){
+ const f=node('form','','pair'),i=node('input'),save=node('button','保存'),err=node('small');
+ i.value=display(n);i.maxLength=60;i.setAttribute('aria-label','管理名');save.type='submit';
+ f.onsubmit=e=>{
+  e.preventDefault();const next=i.value.trim();
+  if(!next||[...s.people.keys()].some(x=>x!==n&&display(x)===next)){
+    err.textContent='空欄や重複する名前は使えません';return;
+  }
+  names.set(n,next);$('search').value='';locationState();write();
+  $('note').replaceChildren('名前を保存しました',btn('閉じる',()=>$('note').replaceChildren()))
+ };
+ f.append(i,save,err);return f;
+}
+function record(e,all=false){
+ const line=node('div','','record');
+ const date=e.day.slice(5).replace('-','/')+(e.stamp?' '+new Date(e.stamp).toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'}):'');
+ line.append(node('small',date),pair((all?display(e.listener)+'　':'')+e.reason+(e.note?' · '+e.note:''),(e.delta>0?'+':'')+e.delta/2+'曲'));
+ if(e.manual&&!s.entries.some(x=>x.reverse===e.id))line.append(btn('取り消す',()=>act({action:'undo',reverse:e.id})));
+ return line
+}
+
 function act(data){
  const copy=structuredClone(s);
- try{apply(copy,data,s.revision+1,stamp)}catch(e){$('note').textContent=e.message;return}
- Object.assign(s,copy);locationState();
+ try{apply(copy,data,s.revision+1,new Date().toISOString())}catch(e){$('note').textContent=e.message;return}
+ Object.assign(s,copy);locationState();write();
  const delta=s.entries.at(-1);
  $('note').replaceChildren();
  if(data.action==='use'||data.action==='adjust'){
-   $('note').append(data.listener+'　残り'+s.people.get(data.listener)/2+'曲',btn('取り消す',()=>act({action:'undo',reverse:delta.id})));
+   $('note').append(display(data.listener)+'　残り'+s.people.get(data.listener)/2+'曲',btn('取り消す',()=>act({action:'undo',reverse:delta.id})));
  }else $('note').append(data.action==='undo'?'取り消しました':'紐付けを変更しました',btn('閉じる',()=>$('note').replaceChildren()));
 }
 function link(r){
  const box=node('details','','detail'),sel=node('select'),name=node('input');
  box.append(node('summary',r.name+'　'+r.coins.toLocaleString('ja-JP')+'コイン'));
- sel.add(new Option('管理名を選択',''));for(const n of s.people.keys())sel.add(new Option(n,n));
+ sel.add(new Option('管理名を選択',''));for(const n of s.people.keys())if(n!==r.listener)sel.add(new Option(display(n),n));
  sel.setAttribute('aria-label','管理名');name.placeholder='新しい管理名';
  const save=(listener,create)=>{if(listener)act({action:'link',index:s.days.get(today).rows.indexOf(r),name:r.name,listener,create,day:today})};
- box.append(pair(sel,btn('紐付ける',()=>save(sel.value,false))),pair(name,btn('新規登録',()=>save(name.value.trim(),true))),btn('保留',()=>box.open=false));return box;
+ box.append(pair(sel,btn('合算する',()=>save(sel.value,false))));return box;
 }
 function adjust(n){
  const box=node('div','','detail'),name=node('input'),num=node('input'),note=node('input');
@@ -167,31 +206,34 @@ function adjust(n){
  Object.assign(num,{type:'number',step:'0.5',min:'0.5',max:'100',value:'0.5',inputMode:'decimal'});num.setAttribute('aria-label','曲数');
  function change(sign){
    const listener=n||name.value.trim();
-   if(!n&&(!listener||s.people.has(listener))){name.setCustomValidity('新しい名前を入力してください');name.reportValidity();return}
+   if(!n&&(!listener||s.people.has(listener)||[...names.values()].includes(listener))){name.setCustomValidity('新しい名前を入力してください');name.reportValidity();return}
    if(!num.reportValidity()||!num.value)return;
    if(!n){$('new').replaceChildren();$('search').value=''}
    act({action:'adjust',listener,delta:sign*2*Number(num.value),note:note.value})
  }
  name.oninput=()=>name.setCustomValidity('');
  const d=s.days.get(today);
+ if(n){box.append(node('b','名前を編集'),changeName(n),node('hr'))}
  if(n&&d){
    const rows=d.rows.filter(r=>r.listener===n),a=d.summary.find(x=>x.listener===n);
    if(rows.length){
      box.append(node('b','本日 '+rows.reduce((v,r)=>v+r.coins,0).toLocaleString('ja-JP')+'コイン'));
      if(a?.bonus)box.append(node('div','通常 '+a.base/2+'曲 ＋ おまけ 0.5曲'));
-     const more=node('details');more.append(node('summary','アカウントの紐付けを変更'),...rows.map(link));box.append(more,node('hr'));
+     const more=node('details');more.append(node('summary','別の人に合算・紐付け変更'),...rows.map(link));box.append(more,node('hr'));
    }
  }
  box.append(node('b','残高調整'),note,pair(num,'曲',btn('追加',()=>change(1)),n?btn('減算',()=>change(-1)):btn('キャンセル',()=>$('new').replaceChildren())));
  if(n){
-   box.append(node('hr'),node('b','履歴'));
-   for(const row of s.entries.filter(e=>e.listener===n).reverse())box.append(pair(row.day.slice(5).replace('-','/')+'　'+row.reason+(row.note?' · '+row.note:''),(row.delta>0?'+':'')+row.delta/2+'曲'));
+   box.append(node('hr'),node('b','利用履歴'));
+   for(const row of s.entries.filter(e=>e.listener===n).reverse())box.append(record(row));
  }
  return box;
 }
 function locationState(){
  const d=s.days.get(today),list=$('list'),alert=$('alert'),extra=$('extra');
  list.replaceChildren();alert.replaceChildren();extra.replaceChildren();
+ const history=node('details');history.append(node('summary','利用履歴'),...s.entries.slice().reverse().map(e=>record(e,true)));extra.append(history);
+
  $('summary').textContent=today.slice(5).replace('-','/')+'　'+(d?'21:59:50 取得':'未取得')+'　｜　合計 '+[...s.people.values()].reduce((a,b)=>a+b,0)/2+'曲';
  if(!d)alert.textContent='本日のランキング取得に失敗しました。残高は付与前のままです。';
  else{
@@ -199,14 +241,14 @@ function locationState(){
    if(unknown.length)alert.append('誰のアカウントですか？　付与保留中',...unknown.map(link));
    else if(!d.summary.length)extra.append('本日の付与対象者なし');
    const low=d.rows.filter(r=>!r.listener&&r.coins<9500);
-   if(low.length){const other=node('details');other.append(node('summary','未登録のアカウントを合算（'+low.length+'）'),...low.map(link));extra.append(other)}
+   if(low.length){const other=node('details');other.append(node('summary','アカウントを合算'),...low.map(link));extra.append(other)}
  }
  const gained=n=>d?.summary.find(a=>a.listener===n)?.paid||0;
  for(const [n,v] of [...s.people].sort(([a,x],[b,y])=>gained(b)-gained(a)||y-x)){
-   if(!n.includes($('search').value.trim()))continue;
-   const row=node('div','','grid'),name=btn(n,()=>{open=open===n?null:n;locationState()},'name');
-   name.setAttribute('aria-expanded',open===n);
-   const use=btn('−1曲',()=>act({action:'use',listener:n}),'use');use.disabled=v<2;use.setAttribute('aria-label',n+'を1曲消化');
+   if(v<=0||!display(n).includes($('search').value.trim()))continue;
+   const row=node('div','','grid'),name=btn(display(n),()=>{open=open===n?null:n;locationState()},'name');
+   if(isNew(n))name.append(node('small','新規','new'));name.setAttribute('aria-expanded',open===n);
+   const use=btn('−1曲',()=>act({action:'use',listener:n}),'use');use.disabled=v<2;use.setAttribute('aria-label',display(n)+'を1曲消化');
    row.append(name,gained(n)?node('span','+'+gained(n)/2,'plus'):node('span','—','dash'),node('strong',v/2+'曲'),use);
    list.append(row);if(open===n)list.append(adjust(n));
  }
