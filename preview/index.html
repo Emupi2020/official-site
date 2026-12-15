@@ -881,7 +881,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElement
               <div class="live-options">
                 <div class="invite-offer">
                   <p class="invite"><span>招待コード</span><code>Z3133Y97</code></p>
-                  <p class="foot"><span>登録時に入力で</span><a class="rules reward" href="https://pococha-jp.pococha.com/hc/ja/articles/64539476161945" target="_blank" rel="noopener" aria-label="2,000コイン特典の詳細"><span class="reward-coins"><span class="reward-amount">約<strong>2,000円</strong>分</span>のコイン</span><span class="reward-get">GET！</span></a></p>
+                  <p class="foot"><span>登録時に入力で</span><span class="invite-campaign-badge" data-invite-campaign hidden>期間限定！ 1/14まで</span><a class="rules reward" data-invite-reward-details href="https://pococha-jp.pococha.com/hc/ja/articles/64539476161945" target="_blank" rel="noopener" aria-label="2,000コイン特典の詳細"><span class="reward-coins"><span class="reward-amount"><strong data-invite-reward>2,000</strong>コイン</span></span><span class="reward-get">GET！</span></a></p>
                 </div>
                 <button type="button" class="primary download">アプリで見る</button>
                 <p class="copy-status" role="status"></p>
@@ -904,6 +904,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElement
       </dialog>
     </template>
 
+<script type="module">
+  if (new URLSearchParams(location.search).get('from') === 'tiktok') {
+    import('../assets/pococha-invite/invite.mjs?v=winter-2026-badge')
+      .then(({showPocochaInvitation}) => showPocochaInvitation())
+      .catch(error => console.error('Pococha invitation could not open', error));
+  }
+</script>
 <script src="./activity.js?v=category-icons-1" defer></script>
 </body>
 </html>

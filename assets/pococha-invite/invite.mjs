@@ -1,4 +1,5 @@
 import {trackInvitation} from './analytics.mjs?v=1';
+import {updateInvitationReward} from './reward.mjs?v=winter-2026-badge';
 
 function clipSheet(points, edge, normal, keepBefore) {
   const output = [];
@@ -429,7 +430,7 @@ export async function showPocochaInvitation() {
 
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = new URL('./invite.css?v=12', import.meta.url).href;
+  style.href = new URL('./invite.css?v=13', import.meta.url).href;
   await new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, {once:true});
     style.addEventListener('error', () => reject(new Error('Pococha invitation stylesheet failed to load')), {once:true});
@@ -437,6 +438,7 @@ export async function showPocochaInvitation() {
   });
 
   const dialog = template.content.firstElementChild.cloneNode(true);
+  updateInvitationReward(dialog);
   document.body.append(dialog);
   attachInvitation(dialog);
 }

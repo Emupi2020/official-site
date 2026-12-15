@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="えむぴーのPococha招待コードをコピーして、アプリを開けます。">
   <title>Pocochaの招待コード | Emupi</title>
+  <link rel="stylesheet" href="../assets/pococha-invite/reward.css?v=winter-2026">
   <style>
     :root {
       color-scheme: light dark;
@@ -48,6 +49,8 @@
     }
     .hint, .status { color: var(--muted); font-size: 13px; line-height: 1.55; }
     .hint { margin: 9px 0 20px; }
+    .hint a { display: inline; margin: 0; }
+    .hint .invite-campaign-badge:not([hidden]) { display: table; margin: 6px auto 7px; }
     button {
       width: 100%;
       min-height: 50px;
@@ -89,7 +92,7 @@
     <img class="app-icon" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/31/56/b3/3156b3c0-348e-d159-ac74-e50b2ddc88be/Placeholder.mill/400x400Icon.ApSiOS01-75.webp" alt="" width="96" height="96">
     <h1>Pococha</h1>
     <p class="invitation">招待コード <code id="invite-code">Z3133Y97</code></p>
-    <p class="hint">アプリの最初の登録画面で入力してください。</p>
+    <p class="hint">アプリの最初の登録画面で入力してください。<br><span class="invite-campaign-badge" data-invite-campaign hidden>期間限定！ 1/14まで</span>条件達成で<a data-invite-reward-details href="https://pococha-jp.pococha.com/hc/ja/articles/64539476161945" target="_blank" rel="noopener" aria-label="2,000コイン特典の詳細"><strong data-invite-reward>2,000</strong>コイン</a></p>
     <button type="button" id="copy-and-open">招待コードをコピーしてアプリを開く</button>
     <p class="status" id="copy-status" role="status"></p>
     <a id="open-app" href="https://go.dena.my/NHFXJQN" hidden>アプリを開く</a>
@@ -99,6 +102,10 @@
   </dialog>
   <script type="module">
     import {trackInvitation} from '../assets/pococha-invite/analytics.mjs?v=1';
+    import {updateInvitationReward} from '../assets/pococha-invite/reward.mjs?v=winter-2026-badge';
+
+    updateInvitationReward(document);
+    window.addEventListener('pageshow', () => updateInvitationReward(document));
 
     const button = document.getElementById('copy-and-open');
     const code = document.getElementById('invite-code');

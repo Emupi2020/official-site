@@ -1,3 +1,5 @@
+@import url('./reward.css?v=winter-2026');
+
 #emupi-live-invite {font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;color-scheme:light dark;--emupi-portrait:url("./emupi.jpg")}
 #emupi-live-invite {
   --site-shadow:light-dark(#00000026,#00000080);
