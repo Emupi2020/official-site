@@ -7,7 +7,9 @@ import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
 const languageView = history.state?.restoreLanguageView ? history.state : null;
+import {setupTickets} from './tickets.mjs?v=1';
 localizeListenerPage();
+const tickets=setupTickets(korean);
 const restoreGlossaryPosition = setupPocochaGlossary($('pococha-glossary'), korean);
 const notesButton = $('request-notes-toggle');
 notesButton.onclick = () => {
@@ -308,6 +310,7 @@ function showRequestScreen(open, focus = false) {
  $('request-logout').hidden = !open;
  $('user-menu-toggle').hidden = !open;
  if (!open) {
+  tickets.session(false);
   showMenuPage(null);
   showSlot(null);
  }
@@ -497,6 +500,7 @@ function showMenuPage(id, focus = false) {
   menuPageTitle.focus();
  }
  if (panel.id === 'pococha-glossary' && !glossaryTerm) restoreGlossaryPosition?.();
+ if (panel.id === 'my-tickets') return tickets.load();
  if (panel.id === 'my-history') return loadArchivedHistory();
  if (panel.id === 'favorites') return openFavorites();
  if (['played-history', 'roulette-songs'].includes(panel.id)) return refreshPublicSongLists();
@@ -1370,6 +1374,7 @@ async function refresh({useAccountName = false} = {}){
  myRequests = history.entries;
  const wasSignedIn = account.signedIn;
  account = nextAccount;
+ if(!nextAccount.signedIn||!wasSignedIn||useAccountName)tickets.session(nextAccount.signedIn);
  if (nextAccount.signedIn && nextAccount.name) {
   if (nextAccount.method === 'passcode' || (!wasSignedIn && (useAccountName || !lookupName()))) {
    $('name').value = nextAccount.name;
