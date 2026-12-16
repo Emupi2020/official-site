@@ -7,7 +7,7 @@ import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
 const languageView = history.state?.restoreLanguageView ? history.state : null;
-import {setupTickets} from './tickets.mjs?v=2';
+import {setupTickets} from './tickets.mjs?v=3';
 localizeListenerPage();
 const tickets=setupTickets(korean);
 const restoreGlossaryPosition = setupPocochaGlossary($('pococha-glossary'), korean);
@@ -526,7 +526,10 @@ function showMenuPage(id, focus = false) {
   menuPageTitle.focus();
  }
  if (panel.id === 'pococha-glossary' && !glossaryTerm) restoreGlossaryPosition?.();
- if (panel.id === 'my-tickets') return tickets.load();
+ if (panel.id === 'my-tickets') {
+   menuPageTitle.append(tickets.help);
+   return tickets.load();
+ }
  if (panel.id === 'my-history') return loadArchivedHistory();
  if (panel.id === 'favorites') return openFavorites();
  if (['played-history', 'roulette-songs'].includes(panel.id)) return refreshPublicSongLists();

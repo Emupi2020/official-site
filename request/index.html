@@ -2,7 +2,7 @@
 <!-- Update the request-release value when publishing listener-facing changes. -->
 <meta name="request-release" content="20261217-profile-menu-1">
 <link rel="stylesheet" href="./roulette-tabs.css?v=request-category-filter">
-<link rel="stylesheet" href="./tickets.css?v=2">
+<link rel="stylesheet" href="./tickets.css?v=3">
 <link rel="stylesheet" href="./passcode-reset.css?v=1">
 <link rel="stylesheet" href="./passcode-tip.css?v=1">
 <script>
@@ -33,7 +33,7 @@
     });
 })();
 </script>
-<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=passcode-reset-1"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
+<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=ticket-journal-1"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
 <header class="global-nav listener-nav">
   <div class="nav-content">
     <a id="request-home" href="./" aria-label="リクエストトップ"><span class="nav-icon-container" aria-hidden="true"><svg class="nav-logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="48%" dominant-baseline="central" text-anchor="middle" font-size="17" fill="currentColor" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">🅿︎</text></svg></span><span class="request-beta">歌まねリクエスト β版</span></a>
@@ -78,7 +78,7 @@
 <button class="request-menu-link" type="button" data-menu-page="listener-name-settings" data-login-required aria-controls="listener-name-settings" hidden>ユーザー名の変更<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg></button>
 <button class="request-menu-link" type="button" data-menu-page="favorites" data-login-required aria-controls="favorites" hidden>お気に入り<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z"/></svg></button>
 <button class="request-menu-link" type="button" data-menu-page="my-history" data-login-required aria-controls="my-history" hidden>リクエスト履歴<span id="my-history-count"></span><svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V6m0 6h6m3-5v5l3 2"/></svg></button>
-<button class="request-menu-link" type="button" id="ticket-link" data-menu-page="my-tickets" aria-controls="my-tickets" hidden>直リク券<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g id="ticket-symbol"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4Z"/><path d="M15 5v2m0 4v2m0 4v2M10 9v4.5a1.5 1.5 0 1 1-1.5-1.5H10M10 9l2 1"/></g></svg><span id="ticket-count"></span><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button class="request-menu-link" type="button" id="ticket-link" data-menu-page="my-tickets" aria-controls="my-tickets" hidden>直リク券<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="goldink" x1="0" x2="1" y1="0" y2=".55"><stop stop-color="#946112"/><stop offset=".38" stop-color="#d5ae5b"/><stop offset=".56" stop-color="#996a20"/><stop offset=".8" stop-color="#bf9844"/><stop offset="1" stop-color="#9b701e"/></linearGradient></defs><g id="ticket-symbol"><path stroke-linejoin="miter" d="M2 5H13a1.7 1.7 0 0 0 3.4 0H22V19H16.4a1.7 1.7 0 0 0-3.4 0H2Z"/><path stroke="#ab7f2b" d="M14.7 6.7v1.3m0 3v2m0 3v1.3"/><path d="M9 8.8v4.9a1.5 1.5 0 1 1-1.5-1.5H9M9 8.8l2.1 1.1"/></g></svg><span id="ticket-count"></span><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 <button id="request-logout" class="request-menu-link" type="button" hidden>ログアウト<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4"/></svg></button>
     </div>
   </nav>
@@ -229,12 +229,13 @@
     <p class="note" id="ticket-note" role="status"></p>
     <div id="ticket-content" hidden>
       <div class="ticket-balance">
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ticket-symbol"/></svg><span id="ticket-heading">現在の残高</span><p id="ticket-available"></p></div>
-        <div><strong id="ticket-total"></strong><span id="ticket-unit">曲分</span></div>
+        <svg class="edge" aria-hidden="true" fill="none"><path stroke="url(#goldink)" stroke-width="6"/><path stroke="#be9548" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 9"/></svg>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ticket-symbol"/></svg><span id="ticket-heading">現在の残高</span></div>
+        <div><strong id="ticket-total"></strong><span id="ticket-unit">曲</span></div>
       </div>
       <h2 id="ticket-history">利用履歴</h2>
       <div class="request-list-tabs" role="group" aria-labelledby="ticket-history"><button type="button">すべて</button><button type="button">付与</button><button type="button">使用</button></div>
-      <table aria-labelledby="ticket-history"><thead><tr><th>日付</th><th>内容</th><th>増減</th><th>残高</th></tr></thead><tbody id="ticket-rows"></tbody></table>
+      <div id="ticket-rows" aria-labelledby="ticket-history"></div>
     </div>
   </div>
   <div id="my-history" hidden>
