@@ -37,7 +37,7 @@ export function setupTickets(korean){
    $('ticket-heading').textContent='현재 잔액';$('ticket-unit').textContent='곡';
    panel.querySelector('h2').textContent='이용 내역';
  }
- let filter=0,data,serial=0,signed=false;
+ let filter=0,data,serial=0,signed=false,passcode=false;
  function clear(){
    ++serial;data=null;link.hidden=true;content.hidden=true;
    $('ticket-count').textContent=$('ticket-total').textContent='';
@@ -82,7 +82,7 @@ export function setupTickets(korean){
    if(!fragment.childElementCount){
      const empty=document.createElement('p');
      empty.className='note';
-     empty.textContent=jp('該当する履歴はありません。','내역이 없습니다.');
+     empty.textContent=data.history.length?jp('該当する履歴はありません。','내역이 없습니다.'):jp('まだ履歴はありません。','아직 내역이 없습니다.');
      fragment.append(empty);
    }
    body.replaceChildren(fragment);
@@ -95,8 +95,14 @@ export function setupTickets(korean){
      const result=await api('/api/listener-tickets');
      if(ticket!==serial)return;
      note.replaceChildren();
-     if(!result.tickets){clear();note.textContent=jp('表示できる直リク券はありません。','표시할 신청권이 없습니다.');return}
-     data=result.tickets;draw();link.hidden=false;content.hidden=false;
+     // Only a successful no-record response represents an empty ticket wallet.
+     if(result.tickets===null && passcode){
+       data={total:0,history:[]};
+     }else if(result.tickets){
+       data=result.tickets;
+     }else if(result.tickets===null){clear();note.textContent=jp('表示できる直リク券はありません。','표시할 신청권이 없습니다.');return}
+     else throw new Error('Missing ticket data');
+     draw();link.hidden=false;content.hidden=false;
    }catch(e){
      if(ticket!==serial)return;
      clear();
@@ -111,8 +117,8 @@ export function setupTickets(korean){
  window.addEventListener('pageshow',check);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else check()});
  setInterval(check,20000);
- return {load,help,session(on){
-   signed=on;clear();
+ return {load,help,session(on,method){
+   signed=on;passcode=on&&method==='passcode';clear();
    if(signed&&new URLSearchParams(location.search).get('view')==='my-tickets')link.hidden=false;
    if(signed&&!visible())load();
  }};

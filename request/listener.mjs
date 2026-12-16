@@ -7,7 +7,7 @@ import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
 const languageView = history.state?.restoreLanguageView ? history.state : null;
-import {setupTickets} from './tickets.mjs?v=4';
+import {setupTickets} from './tickets.mjs?v=5';
 localizeListenerPage();
 const tickets=setupTickets(korean);
 const restoreGlossaryPosition = setupPocochaGlossary($('pococha-glossary'), korean);
@@ -1404,7 +1404,7 @@ async function refresh({useAccountName = false} = {}){
  const wasSignedIn = account.signedIn;
  account = nextAccount;
  if (account.signedIn) guestName = '';
- if(!nextAccount.signedIn||!wasSignedIn||useAccountName)tickets.session(nextAccount.signedIn);
+ if(!nextAccount.signedIn||!wasSignedIn||useAccountName)tickets.session(nextAccount.signedIn, nextAccount.method);
  if (nextAccount.signedIn && nextAccount.name) {
   if (nextAccount.method === 'passcode' || (!wasSignedIn && (useAccountName || !lookupName()))) {
    $('name').value = nextAccount.name;
