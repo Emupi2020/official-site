@@ -1,4 +1,5 @@
-#user-menu #ticket-link{color:var(--accent);border-block:1px solid var(--border);margin:6px 0}
+#user-menu #ticket-link{color:var(--accent)}
+#user-menu #request-logout{margin-top:20px}
 #user-menu #ticket-count{margin-left:auto;font-size:17px;font-weight:650;color:inherit}
 #ticket-link .profile-menu-icon{color:inherit;width:20px;height:20px}
 #my-tickets{font-variant-numeric:tabular-nums}
