@@ -1,8 +1,9 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>歌まねリクエスト（β版） | Emupi</title>
 <!-- Update the request-release value when publishing listener-facing changes. -->
-<meta name="request-release" content="20261216-tickets-2">
+<meta name="request-release" content="20261216-passcode-tip-1">
 <link rel="stylesheet" href="./roulette-tabs.css?v=request-category-filter">
 <link rel="stylesheet" href="./tickets.css?v=1">
+<link rel="stylesheet" href="./passcode-tip.css?v=1">
 <script>
 (() => {
   const release = document.querySelector('meta[name="request-release"]').content;
@@ -31,7 +32,7 @@
     });
 })();
 </script>
-<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=tickets-2"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
+<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=passcode-tip-1"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
 <header class="global-nav listener-nav">
   <div class="nav-content">
     <a id="request-home" href="./" aria-label="リクエストトップ"><span class="nav-icon-container" aria-hidden="true"><svg class="nav-logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="48%" dominant-baseline="central" text-anchor="middle" font-size="17" fill="currentColor" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">🅿︎</text></svg></span><span class="request-beta">歌まねリクエスト β版</span></a>
@@ -149,7 +150,12 @@
   <div id="request-winner-compact-art" class="request-winner-art"></div>
   <span class="slot-overview-info"><strong id="request-winner-compact-song"></strong><span id="request-winner-compact-artist" class="slot-overview-song"></span><span id="request-winner-compact-label" class="request-winner-label">今回の配信で当選</span></span>
 </div>
-<input id="name" type="hidden"><p id="listener-greeting" class="listener-greeting"></p><details id="account-settings" class="account-settings" hidden><summary>アカウント設定</summary><div id="listener-account" class="listener-account"><button id="manage-passcode" class="text-button" type="button" hidden>パスコードを設定</button><button id="manage-passcode-login" class="text-button" type="button" hidden>パスコードでログイン</button><a id="line-start" href="/auth/line/start">LINEでログインして別の端末でも管理</a><button id="line-link" class="text-button" type="button" hidden>この端末のリクエストを連携</button><p id="line-feedback" class="small muted" role="status"></p></div></details>
+<input id="name" type="hidden"><p id="listener-greeting" class="listener-greeting"></p>
+<button id="passcode-tip" type="button" hidden>
+  <strong>パスコードを設定する（おすすめ）</strong>
+  <span>機種変更後もリクエストを管理できます。直リク券の連携後は残高や履歴も確認できます。</span>
+</button>
+<details id="account-settings" class="account-settings" hidden><summary>アカウント設定</summary><div id="listener-account" class="listener-account"><button id="manage-passcode" class="text-button" type="button" hidden>パスコードを設定</button><button id="manage-passcode-login" class="text-button" type="button" hidden>パスコードでログイン</button><a id="line-start" href="/auth/line/start">LINEでログインして別の端末でも管理</a><button id="line-link" class="text-button" type="button" hidden>この端末のリクエストを連携</button><p id="line-feedback" class="small muted" role="status"></p></div></details>
 <div class="request-overview-rows" role="group" aria-label="今回のリクエスト">
   <div class="slot-overview-row is-empty"><button class="slot-overview-open" id="open-current-yamapi" type="button" aria-controls="yamapi-detail"></button>
     <img class="slot-overview-art" src="./yamapi-white.png" alt="" width="76" height="76">

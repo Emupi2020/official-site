@@ -288,6 +288,13 @@ const glossaryTerm = initialView === 'pococha-glossary' ? initialParams.get('ter
 let initialMenuPage = initialView === 'name-settings' ? nameSettings.id : initialView;
 let activeMenuPage = null;
 const greeting = $('listener-greeting');
+const passcodeTip = $('passcode-tip');
+let guestName = '';
+if (korean) {
+ passcodeTip.querySelector('strong').textContent = '비밀번호 설정하기 (권장)';
+ passcodeTip.querySelector('span').textContent = '기기를 변경해도 신청곡을 관리할 수 있어요. 직접 신청권을 연동하면 잔액과 내역도 확인할 수 있어요.';
+}
+passcodeTip.onclick = () => openPasscode('register');
 const japanHour = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Tokyo', hour:'2-digit', hourCycle:'h23'});
 const rememberedNameKey = 'emupi-request-last-name';
 entryName.value = $('name').value || safeGet(rememberedNameKey) || '';
@@ -416,6 +423,10 @@ entryName.addEventListener('change', updateEntryButton);
 entryPasscode.addEventListener('input', updateEntryButton);
 window.addEventListener('pageshow', updateEntryButton);
 updateEntryButton();
+// Keep focus help from collapsing and moving the submit button under the pointer.
+$('enter-request').addEventListener('mousedown', event => {
+ if (event.button === 0 && [entryName,entryPasscode].includes(document.activeElement)) event.preventDefault();
+});
 entryForm.onsubmit = async event => {
  event.preventDefault();
  const name = entryName.value.normalize('NFKC').trim();
@@ -451,6 +462,7 @@ entryForm.onsubmit = async event => {
   promptForPasscode(name);
   return;
  }
+ guestName = nameOnly ? displayName : '';
  $('name').value = displayName;
  safeSet('emupi-request-name', displayName);
  window.history.pushState({requestScreen:true}, '');
@@ -1374,6 +1386,7 @@ async function refresh({useAccountName = false} = {}){
  myRequests = history.entries;
  const wasSignedIn = account.signedIn;
  account = nextAccount;
+ if (account.signedIn) guestName = '';
  if(!nextAccount.signedIn||!wasSignedIn||useAccountName)tickets.session(nextAccount.signedIn);
  if (nextAccount.signedIn && nextAccount.name) {
   if (nextAccount.method === 'passcode' || (!wasSignedIn && (useAccountName || !lookupName()))) {
@@ -1394,6 +1407,7 @@ function lookupName() {
 }
 function renderGreeting() {
  const name = lookupName();
+ passcodeTip.hidden = !account.passcodeEnabled || account.signedIn || !name || name !== guestName;
  const hour = Number(japanHour.format(new Date()));
  const salutation = hour < 5 || hour >= 18 ? t('こんばんは') : hour < 11 ? t('おはようございます') : t('こんにちは');
  const text = name ? (korean ? `${name}님, 안녕하세요` : `${salutation}、${name}さん`) : '';
@@ -1552,6 +1566,7 @@ $('name-form').onsubmit = async event => {
     await api('/api/mine', {method: 'PATCH', data: {action: 'renameAll', tokens: ownedTokens, account: editable.some(slot => !slot.token), name}});
    }
   }
+  guestName = account.signedIn ? '' : name;
   $('name').value = newName.value = name;
   safeSet('emupi-request-name', name);
   safeSet(rememberedNameKey, name);
@@ -1760,6 +1775,7 @@ try {
  if (hasSavedName && $('request-screen').hidden) {
   const name = lookupName();
   const needsPasscode = !account.signedIn && await requiresPasscode(name);
+  if (!account.signedIn && !needsPasscode) guestName = name;
   entryBusy = false;
   if (needsPasscode) promptForPasscode(name);
   else {

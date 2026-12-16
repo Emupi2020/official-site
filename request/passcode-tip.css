@@ -1,0 +1,33 @@
+#passcode-tip:not([hidden]) {
+ display: block;
+ position: relative;
+ width: 100%;
+ margin: 0 0 16px;
+ padding: 12px 34px 12px 14px;
+ border: 1px solid #df6565;
+ border-radius: 10px;
+ background: #fff1f1;
+ color: #a51c29;
+ font-size: 14px;
+ line-height: 1.5;
+ text-align: left;
+ white-space: normal;
+ cursor: pointer;
+}
+#passcode-tip strong { display: block; font-size: 15px; margin-bottom: 3px; }
+#passcode-tip span { font-weight: 400; }
+#passcode-tip::after {
+ content: "";
+ position: absolute;
+ top: 50%;
+ right: 16px;
+ width: 8px;
+ height: 8px;
+ border: solid currentColor;
+ border-width: 2px 2px 0 0;
+ transform: translateY(-50%) rotate(45deg);
+}
+#passcode-tip:active { filter: brightness(.94); }
+@media (prefers-color-scheme: dark) {
+ #passcode-tip:not([hidden]) { background: #381c20; color: #ffacab; border-color: #dd7075; }
+}
