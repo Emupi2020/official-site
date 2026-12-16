@@ -1,8 +1,9 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>歌まねリクエスト（β版） | Emupi</title>
 <!-- Update the request-release value when publishing listener-facing changes. -->
-<meta name="request-release" content="20261216-passcode-tip-1">
+<meta name="request-release" content="20261216-passcode-reset-1">
 <link rel="stylesheet" href="./roulette-tabs.css?v=request-category-filter">
 <link rel="stylesheet" href="./tickets.css?v=1">
+<link rel="stylesheet" href="./passcode-reset.css?v=1">
 <link rel="stylesheet" href="./passcode-tip.css?v=1">
 <script>
 (() => {
@@ -32,7 +33,7 @@
     });
 })();
 </script>
-<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=passcode-tip-1"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
+<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=passcode-reset-1"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
 <header class="global-nav listener-nav">
   <div class="nav-content">
     <a id="request-home" href="./" aria-label="リクエストトップ"><span class="nav-icon-container" aria-hidden="true"><svg class="nav-logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="48%" dominant-baseline="central" text-anchor="middle" font-size="17" fill="currentColor" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">🅿︎</text></svg></span><span class="request-beta">歌まねリクエスト β版</span></a>
@@ -113,6 +114,11 @@
       <input id="entry-name" name="nickname" maxlength="50" autocomplete="nickname" placeholder=" " aria-describedby="entry-name-help" required>
       <p id="entry-name-help" class="note">えむぴーが見て誰か分かる名前なら、略称やニックネームでもOKです。</p>
     </div>
+    <div id="reset-field" class="request-field" hidden>
+      <label for="reset-code">再設定コード（8桁）</label>
+      <input id="reset-code" placeholder=" " type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" aria-describedby="reset-help" disabled>
+      <p id="reset-help" class="note">配信者に本人確認を依頼し、受け取ったコードを15分以内に入力してください。配信コメントには書かないでください。</p>
+    </div>
     <div id="passcode-field" class="passcode-field" hidden>
       <div class="request-field">
         <label for="entry-passcode">パスコード</label>
@@ -127,6 +133,7 @@
       <button id="choose-registration-mode" class="text-button" type="button">名前だけで始める</button>
       <button id="choose-passcode-login" class="text-button" type="button">ログイン</button>
     </div>
+    <div id="reset-links" hidden><button type="button" class="text-button" id="choose-reset">パスコードを忘れた方</button></div>
     <div id="entry-login-links" class="entry-secondary-links" hidden>
       <button id="choose-name-login" class="text-button" type="button">名前だけでログイン</button>
       <button id="choose-register" class="text-button" type="button">登録がまだの方</button>

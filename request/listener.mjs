@@ -341,11 +341,19 @@ function showRequestScreen(open, focus = false) {
 const hasSavedName = Boolean($('name').value.trim());
 entryBusy = hasSavedName;
 window.history.replaceState(entryView('welcome'), '');
-const usesPasscode = mode => mode === 'register' || mode === 'login';
+const resetCode=$('reset-code');
+const resetText=(jp,ko)=>korean?ko:jp;
+if(korean){
+ $('reset-help').textContent='방송자에게 본인 확인을 요청한 후 받은 코드를 15분 이내에 입력하세요. 방송 채팅에 코드를 올리지 마세요.';
+ document.querySelector('label[for="reset-code"]').textContent='재설정 코드 (8자리)';
+}
+$('choose-reset').onclick=()=>navigateEntry(entryMode==='reset'?'login':'reset',true);
+resetCode.addEventListener('input',updateEntryButton);
+const usesPasscode = mode => mode === 'reset' || mode === 'register' || mode === 'login';
 function updateEntryButton() {
  entryName.readOnly = entryBusy;
  entryPasscode.readOnly = entryBusy;
- $('enter-request').disabled = entryBusy || !entryName.value.trim() || (usesPasscode(entryMode) && !/^\d{4}$/.test(entryPasscode.value));
+ $('enter-request').disabled = entryBusy || (entryMode==='reset'&&!/^\d{8}$/.test(resetCode.value)) || !entryName.value.trim() || (usesPasscode(entryMode) && !/^\d{4}$/.test(entryPasscode.value));
 }
 function passcodeFeedback(text) {
  $('passcode-feedback').textContent = text;
@@ -355,8 +363,14 @@ function setEntryMode(mode, focus = false) {
  entryMode = mode;
  const welcome = mode === 'welcome';
  const guest = mode === 'guest';
- const login = mode === 'login' || mode === 'name-login';
- entryTitle.textContent = welcome ? welcomeTitle : login ? t('ログイン') : t('はじめての方');
+ const reset=mode==='reset';
+ const login = reset || mode === 'login' || mode === 'name-login';
+ resetCode.disabled=!reset;resetCode.required=reset;resetCode.value='';
+ $('reset-field').hidden=!reset;
+ $('reset-links').hidden=!reset && mode!=='login';
+ $('choose-reset').textContent=reset?t('ログイン'):resetText('パスコードを忘れた方','비밀번호를 잊으셨나요?');
+ document.querySelector('label[for="entry-passcode"]').textContent=reset?resetText('新しいパスコード（4桁）','새 비밀번호 (4자리)'):t('パスコード');
+ entryTitle.textContent = reset?resetText('パスコードの再設定','비밀번호 재설정'):welcome ? welcomeTitle : login ? t('ログイン') : t('はじめての方');
  entryTitle.classList.toggle('request-heading-hidden', welcome);
  $('entry-welcome-actions').hidden = !welcome;
  entryForm.hidden = welcome;
@@ -371,13 +385,13 @@ function setEntryMode(mode, focus = false) {
  if (mode === 'register') entryPasscode.setAttribute('aria-describedby', 'entry-passcode-help');
  else entryPasscode.removeAttribute('aria-describedby');
  $('entry-signin').hidden = !guest && mode !== 'register';
- $('entry-login-links').hidden = !login;
+ $('entry-login-links').hidden = !login || reset;
  $('choose-name-login').textContent = mode === 'name-login' ? t('パスコードでログイン') : t('名前だけでログイン');
  $('choose-registration-mode').textContent = guest ? t('パスコードを設定して始める') : t('名前だけで始める');
  entryPasscode.required = usesPasscode(mode);
  entryPasscode.value = '';
- entryPasscode.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
- $('enter-request').textContent = guest ? t('名前だけで始める') : mode === 'register' ? t('パスコードを設定して始める') : t('ログイン');
+ entryPasscode.autocomplete = reset || mode === 'register' ? 'new-password' : 'current-password';
+ $('enter-request').textContent = reset?resetText('再設定してログイン','재설정 후 로그인'):guest ? t('名前だけで始める') : mode === 'register' ? t('パスコードを設定して始める') : t('ログイン');
  passcodeFeedback('');
  renderEntryOptions();
  updateEntryButton();
@@ -444,14 +458,14 @@ entryForm.onsubmit = async event => {
    needsPasscode = await requiresPasscode(name);
   } else {
    const tokensToLink = mode === 'register' ? {tokens:Object.values(tokens).slice(-100)} : {};
-   const result = await api(`/api/passcode/${mode}`, {method:'POST', data:{name, passcode:entryPasscode.value, ...tokensToLink}});
+   const result = await api('/api/passcode/'+(mode==='reset'?'login':mode), {method:'POST', data:{name, passcode:entryPasscode.value, ...tokensToLink,...(mode==='reset'?{resetCode:resetCode.value}:{})}});
    displayName = result.name;
   }
  } catch (error) {
   needsPasscode = error.code === 'passcode_required';
   if (!needsPasscode) {
    if (nameOnly) message(listenerError(error), true);
-   else passcodeFeedback(listenerError(error));
+   else passcodeFeedback(mode==='reset'&&korean&&error.status===400?'이름과 코드를 확인하세요. 만료되었거나 5회 틀린 경우 코드를 다시 받으세요.':listenerError(error));
    return;
   }
  } finally {

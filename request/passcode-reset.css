@@ -1,0 +1,15 @@
+#admin-user-results .reset-panel:not(:empty) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+}
+#admin-user-results li > button { grid-column: 1 / -1; justify-self: start; }
+.reset-panel > :is(strong,span) { grid-column: 1 / -1; }
+#admin-user-results .reset-panel button { min-height: 44px; justify-self: start; }
+#admin-user-results .reset-value { font-size: 26px; letter-spacing: .12em; user-select: all; }
+#entry-form #reset-links { margin: 12px auto 0; text-align: center; }
+#reset-field { margin: 16px 0; }
+#reset-field .note { margin: 6px 0 0; font-size: 13px; line-height: 1.55; }
