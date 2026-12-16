@@ -7,7 +7,7 @@ import { setupPocochaGlossary } from './pococha-glossary.mjs?v=glossary-fan-mark
 import { showGlossaryGuide } from './glossary-guide.mjs?v=glossary-fan-mark-copy-step';
 const totalTracks = count => korean ? `총 ${count}곡` : `全${count}曲`;
 const languageView = history.state?.restoreLanguageView ? history.state : null;
-import {setupTickets} from './tickets.mjs?v=3';
+import {setupTickets} from './tickets.mjs?v=4';
 localizeListenerPage();
 const tickets=setupTickets(korean);
 const restoreGlossaryPosition = setupPocochaGlossary($('pococha-glossary'), korean);

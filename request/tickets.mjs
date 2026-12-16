@@ -46,7 +46,7 @@ export function setupTickets(korean){
  function draw(){
    if(!data)return;
    const n=data.total/2;
-   $('ticket-count').textContent=n+jp('曲分','곡');
+   $('ticket-count').textContent=n+jp('曲','곡');
    $('ticket-total').textContent=n;
    $('ticket-total').classList.toggle('long-total',String(n).length>4);
    tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filter)));
