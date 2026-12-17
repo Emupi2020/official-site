@@ -338,22 +338,40 @@ function showRequestScreen(open, focus = false) {
  delete document.documentElement.dataset.carryMenu;
  if (focus) (open ? $('request-title') : entryTitle).focus();
 }
+const temporaryNameKey='emupi-temporary-registered-name';
 const hasSavedName = Boolean($('name').value.trim());
 entryBusy = hasSavedName;
 window.history.replaceState(entryView('welcome'), '');
 const resetCode=$('reset-code');
 const resetText=(jp,ko)=>korean?ko:jp;
 if(korean){
- $('reset-help').textContent='방송자에게 본인 확인을 요청한 후 받은 코드를 15분 이내에 입력하세요. 방송 채팅에 코드를 올리지 마세요.';
- document.querySelector('label[for="reset-code"]').textContent='재설정 코드 (8자리)';
+ $('reset-instructions').textContent='임시 이용을 시작하면 에무피에게 재설정 요청이 전송됩니다. 본인 확인 후 4자리 코드를 드립니다.';
+ $('reset-keep').textContent='임시 이용 중 직접 신청한 곡만 변경할 수 있습니다. 같은 브라우저에서 코드를 입력하면 신청곡이 유지됩니다.';
+ $('reset-help').textContent='발급 후 15분 이내에 입력하세요. 방송 채팅에 코드를 올리지 마세요.';
+ document.querySelector('label[for="reset-code"]').textContent='재설정 코드 (4자리)';
+ $('use-recovery-code').textContent='재설정 코드로 로그인';
 }
-$('choose-reset').onclick=()=>navigateEntry(entryMode==='reset'?'login':'reset',true);
+const recoveryModes=['help','reset','save-pin'];
+function recoveryAction(){
+ closeMenu();
+ entryName.value=account.registeredName||account.name;
+ navigateEntry(account.recovering?'save-pin':'reset');
+}
+$('recovery-tip').onclick=$('profile-recovery').onclick=recoveryAction;
+$('use-recovery-code').onclick=()=>navigateEntry('reset',true);
+$('choose-reset').onclick=()=>{
+ if(account.signedIn && recoveryModes.includes(entryMode)){
+   entryName.value='';entryPasscode.value='';resetCode.value='';
+   history.replaceState({requestScreen:true},'');showRequestScreen(true,true);
+ }else navigateEntry(recoveryModes.includes(entryMode)?'login':'help',true);
+};
 resetCode.addEventListener('input',updateEntryButton);
-const usesPasscode = mode => mode === 'reset' || mode === 'register' || mode === 'login';
+const usesPasscode = mode => mode === 'save-pin' || mode === 'register' || mode === 'login';
 function updateEntryButton() {
- entryName.readOnly = entryBusy;
+ entryName.readOnly = entryBusy || entryMode==='save-pin' || (entryMode==='reset' && account.method==='temporary');
+ resetCode.readOnly=entryBusy;
  entryPasscode.readOnly = entryBusy;
- $('enter-request').disabled = entryBusy || (entryMode==='reset'&&!/^\d{8}$/.test(resetCode.value)) || !entryName.value.trim() || (usesPasscode(entryMode) && !/^\d{4}$/.test(entryPasscode.value));
+ $('enter-request').disabled = entryBusy || (entryMode==='reset'&&!/^\d{4}$/.test(resetCode.value)) || !entryName.value.trim() || (usesPasscode(entryMode) && !/^\d{4}$/.test(entryPasscode.value));
 }
 function passcodeFeedback(text) {
  $('passcode-feedback').textContent = text;
@@ -364,13 +382,16 @@ function setEntryMode(mode, focus = false) {
  const welcome = mode === 'welcome';
  const guest = mode === 'guest';
  const reset=mode==='reset';
- const login = reset || mode === 'login' || mode === 'name-login';
+ const help=mode==='help',savePin=mode==='save-pin';
+ const login = help || savePin || reset || mode === 'login' || mode === 'name-login';
  resetCode.disabled=!reset;resetCode.required=reset;resetCode.value='';
  $('reset-field').hidden=!reset;
- $('reset-links').hidden=!reset && mode!=='login';
- $('choose-reset').textContent=reset?t('ログイン'):resetText('パスコードを忘れた方','비밀번호를 잊으셨나요?');
- document.querySelector('label[for="entry-passcode"]').textContent=reset?resetText('新しいパスコード（4桁）','새 비밀번호 (4자리)'):t('パスコード');
- entryTitle.textContent = reset?resetText('パスコードの再設定','비밀번호 재설정'):welcome ? welcomeTitle : login ? t('ログイン') : t('はじめての方');
+ $('reset-guide').hidden=!help;
+ $('use-recovery-code').hidden=!help;
+ $('reset-links').hidden=!login;
+ $('choose-reset').textContent=recoveryModes.includes(mode)?(account.signedIn?resetText('リクエストに戻る','신청으로 돌아가기'):resetText('ログインに戻る','로그인으로 돌아가기')):resetText('パスコードを忘れた方','비밀번호를 잊으셨나요?');
+ document.querySelector('label[for="entry-passcode"]').textContent=savePin?resetText('新しいパスコード（4桁）','새 비밀번호 (4자리)'):t('パスコード');
+ entryTitle.textContent = help?resetText('パスコードを忘れた方','비밀번호를 잊으셨나요?'):reset?resetText('再設定コードでログイン','재설정 코드로 로그인'):savePin?resetText('パスコードの再設定','비밀번호 재설정'):welcome ? welcomeTitle : login ? t('ログイン') : t('はじめての方');
  entryTitle.classList.toggle('request-heading-hidden', welcome);
  $('entry-welcome-actions').hidden = !welcome;
  entryForm.hidden = welcome;
@@ -385,13 +406,13 @@ function setEntryMode(mode, focus = false) {
  if (mode === 'register') entryPasscode.setAttribute('aria-describedby', 'entry-passcode-help');
  else entryPasscode.removeAttribute('aria-describedby');
  $('entry-signin').hidden = !guest && mode !== 'register';
- $('entry-login-links').hidden = !login || reset;
+ $('entry-login-links').hidden = !login || recoveryModes.includes(mode);
  $('choose-name-login').textContent = mode === 'name-login' ? t('パスコードでログイン') : t('名前だけでログイン');
  $('choose-registration-mode').textContent = guest ? t('パスコードを設定して始める') : t('名前だけで始める');
  entryPasscode.required = usesPasscode(mode);
  entryPasscode.value = '';
- entryPasscode.autocomplete = reset || mode === 'register' ? 'new-password' : 'current-password';
- $('enter-request').textContent = reset?resetText('再設定してログイン','재설정 후 로그인'):guest ? t('名前だけで始める') : mode === 'register' ? t('パスコードを設定して始める') : t('ログイン');
+ entryPasscode.autocomplete = savePin || mode === 'register' ? 'new-password' : 'current-password';
+ $('enter-request').textContent = help?resetText('一時的に利用する','임시로 이용하기'):reset?t('ログイン'):savePin?resetText('パスコードを保存','비밀번호 저장'):guest ? t('名前だけで始める') : mode === 'register' ? t('パスコードを設定して始める') : t('ログイン');
  passcodeFeedback('');
  renderEntryOptions();
  updateEntryButton();
@@ -446,7 +467,7 @@ entryForm.onsubmit = async event => {
  const name = entryName.value.normalize('NFKC').trim();
  if (!name || entryBusy || entryMode === 'welcome') return;
  const mode = entryMode;
- const nameOnly = !usesPasscode(mode);
+ const nameOnly = mode==='guest'||mode==='name-login';
  let displayName = name;
  entryBusy = true;
  updateEntryButton();
@@ -458,7 +479,9 @@ entryForm.onsubmit = async event => {
    needsPasscode = await requiresPasscode(name);
   } else {
    const tokensToLink = mode === 'register' ? {tokens:Object.values(tokens).slice(-100)} : {};
-   const result = await api('/api/passcode/'+(mode==='reset'?'login':mode), {method:'POST', data:{name, passcode:entryPasscode.value, ...tokensToLink,...(mode==='reset'?{resetCode:resetCode.value}:{})}});
+   const data=mode==='help'?{name,temporary:true}:mode==='reset'?{name,resetCode:resetCode.value}:
+      {name,passcode:entryPasscode.value,...tokensToLink,...(mode==='save-pin'?{savePin:true}:{})};
+   const result=await api('/api/passcode/'+(mode==='register'?'register':'login'),{method:'POST',data});
    displayName = result.name;
   }
  } catch (error) {
@@ -478,8 +501,10 @@ entryForm.onsubmit = async event => {
  }
  guestName = nameOnly ? displayName : '';
  $('name').value = displayName;
+ safeSet(temporaryNameKey,mode==='help'?name:'');
  safeSet('emupi-request-name', displayName);
- window.history.pushState({requestScreen:true}, '');
+ if(recoveryModes.includes(mode))window.history.replaceState({requestScreen:true}, '');
+ else window.history.pushState({requestScreen:true}, '');
  showRequestScreen(true, true);
  setEntryMode('welcome');
  if (state) renderRequests();
@@ -778,7 +803,7 @@ let favoriteState;
 function favoritesForListener() {
  const owner = account.signedIn ? historyOwner() : 'browser';
  if (favoriteState?.owner === owner) return favoriteState;
- const current = {owner, synced:account.signedIn, keys:new Set(), pending:new Set(), ready:!account.signedIn, loading:false};
+ const current = {owner, synced:account.signedIn && account.method!=='temporary', keys:new Set(), pending:new Set(), ready:!account.signedIn, loading:false};
  if (!current.synced) {
   try { current.keys = new Set(JSON.parse(safeGet(favoriteStorageKey) || '[]')); } catch {}
  }
@@ -1392,8 +1417,8 @@ async function refreshPublicSongLists() {
 async function refresh({useAccountName = false} = {}){
  const version = ++refreshVersion;
  const [next, nextAccount] = await Promise.all([readPublicState(), api('/api/listener-account')]);
- const keys=[...new Set(slots.map(slot=>{const round=roundFor(next, slot.category)+Number(slot.reserved);return tokens[`${round}:${slot.category}`]||tokens[round];}).filter(Boolean))];
- const savedTokens=Object.values(tokens).slice(-100);
+ const keys=nextAccount.method==='temporary'?[]:[...new Set(slots.map(slot=>{const round=roundFor(next, slot.category)+Number(slot.reserved);return tokens[`${round}:${slot.category}`]||tokens[round];}).filter(Boolean))];
+ const savedTokens=nextAccount.method==='temporary'?[]:Object.values(tokens).slice(-100);
  const [owned, history] = await Promise.all([
   Promise.all(keys.map(async token => [token, (await api('/api/mine', {token})).entry])),
   savedTokens.length ? api('/api/my-requests', {method:'POST', data:{tokens:savedTokens}}) : {entries:[]}
@@ -1404,9 +1429,9 @@ async function refresh({useAccountName = false} = {}){
  const wasSignedIn = account.signedIn;
  account = nextAccount;
  if (account.signedIn) guestName = '';
- if(!nextAccount.signedIn||!wasSignedIn||useAccountName)tickets.session(nextAccount.signedIn, nextAccount.method);
+ if(!nextAccount.signedIn||!wasSignedIn||useAccountName)tickets.session(nextAccount.signedIn && nextAccount.method!=='temporary', nextAccount.method);
  if (nextAccount.signedIn && nextAccount.name) {
-  if (nextAccount.method === 'passcode' || (!wasSignedIn && (useAccountName || !lookupName()))) {
+  if (nextAccount.method === 'temporary' || nextAccount.method === 'passcode' || (!wasSignedIn && (useAccountName || !lookupName()))) {
    $('name').value = nextAccount.name;
    safeSet('emupi-request-name', nextAccount.name);
   }
@@ -1424,6 +1449,12 @@ function lookupName() {
 }
 function renderGreeting() {
  const name = lookupName();
+ const temp=account.method==='temporary';
+ const action=temp?resetText('再設定コードでログイン','재설정 코드로 로그인'):resetText('新しいパスコードを設定','새 비밀번호 설정');
+ $('profile-recovery').hidden=$('recovery-tip').hidden=!account.signedIn||(!temp&&!account.recovering);
+ $('profile-recovery').textContent=action;
+ $('recovery-tip').textContent=(temp?resetText('一時利用中・再設定依頼済み　','임시 이용 중 · 재설정 요청 완료　'):'')+action+' ›';
+ for(const {button} of menuPages)if(button.hasAttribute('data-login-required'))button.hidden=temp||$('request-screen').hidden;
  passcodeTip.hidden = !account.passcodeEnabled || account.signedIn || !name || name !== guestName;
  const hour = Number(japanHour.format(new Date()));
  const salutation = hour < 5 || hour >= 18 ? t('こんばんは') : hour < 11 ? t('おはようございます') : t('こんにちは');
@@ -1457,14 +1488,14 @@ async function refreshNameRequests(reportError = false) {
  }
 }
 function renderRequests() {
- const restored = loadedName === lookupName() ? namedRequests : [];
+ const restored = account.method!=='temporary' && loadedName === lookupName() ? namedRequests : [];
  for(const slot of slots){
   slot.round = roundFor(state, slot.category) + Number(slot.reserved);
   const token = tokens[`${slot.round}:${slot.category}`] || tokens[slot.round];
   const entry = receipts.get(token);
   const matches = candidate => candidate && candidate.round === slot.round && (candidate.category || classifyArtist(candidate.artist)) === slot.category;
   const linked = account.receipts.find(matches);
-  const owned = matches(entry);
+  const owned = account.method!=='temporary' && matches(entry);
   slot.entry = linked || (owned ? entry : restored.find(matches)) || null;
   slot.token = !linked && owned ? token : null;
   if (slot.editing && (slot.editing.id !== slot.entry?.id || !slot.entry.songEditable)) stopEditing(slot);
@@ -1745,7 +1776,8 @@ logoutConfirmation.addEventListener('close', async () => {
   await api('/auth/line/logout', {method:'POST', data:{}});
   closeMenu();
   archive = null;
-  const lastName = lookupName();
+  safeSet(temporaryNameKey,'');
+  const lastName = account.registeredName || lookupName();
   ++lookupVersion;
   $('name').value = '';
   entryName.value = lastName;
@@ -1789,7 +1821,10 @@ lock(false);
 document.addEventListener('click',event=>{if(!event.target.closest('.sug-wrap'))hideSuggestions();});
 try {
  await refresh({useAccountName:lineConnected});
- if (hasSavedName && $('request-screen').hidden) {
+ if(!account.signedIn && safeGet(temporaryNameKey) && $('request-screen').hidden){
+  entryBusy=false;
+  promptForPasscode(safeGet(temporaryNameKey));
+ }else if (hasSavedName && $('request-screen').hidden) {
   const name = lookupName();
   const needsPasscode = !account.signedIn && await requiresPasscode(name);
   if (!account.signedIn && !needsPasscode) guestName = name;

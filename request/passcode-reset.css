@@ -11,5 +11,13 @@
 #admin-user-results .reset-panel button { min-height: 44px; justify-self: start; }
 #admin-user-results .reset-value { font-size: 26px; letter-spacing: .12em; user-select: all; }
 #entry-form #reset-links { margin: 12px auto 0; text-align: center; }
+#entry-form #reset-guide { margin-bottom: 16px; font-size: 15px; line-height: 1.6; }
+#reset-guide p { margin: 0; }
+#reset-guide .note { margin-top: 8px; font-size: 13px; }
 #reset-field { margin: 16px 0; }
 #reset-field .note { margin: 6px 0 0; font-size: 13px; line-height: 1.55; }
+#entry-form #use-recovery-code { width:100%; margin-top:10px; color:var(--accent); min-height:44px; }
+#recovery-tip { width:100%; color:var(--accent); background:transparent; min-height:44px; padding:10px 0; line-height:1.5; }
+#dashboard .recovery-notice { display:block; color:var(--danger); padding-block:12px; }
+#dashboard .recovery-notice[hidden] { display:none; }
+#admin-user-results .awaiting-reset { color:var(--danger); }

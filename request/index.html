@@ -1,9 +1,9 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>歌まねリクエスト（β版） | Emupi</title>
 <!-- Update the request-release value when publishing listener-facing changes. -->
-<meta name="request-release" content="20261217-ticket-journal-3">
+<meta name="request-release" content="20261217-recovery-2">
 <link rel="stylesheet" href="./roulette-tabs.css?v=request-category-filter">
 <link rel="stylesheet" href="./tickets.css?v=3">
-<link rel="stylesheet" href="./passcode-reset.css?v=1">
+<link rel="stylesheet" href="./passcode-reset.css?v=3">
 <link rel="stylesheet" href="./passcode-tip.css?v=1">
 <script>
 (() => {
@@ -33,7 +33,7 @@
     });
 })();
 </script>
-<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=ticket-journal-3"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
+<meta name="description" content="えむぴーの歌まね配信にリクエスト。"><link rel="stylesheet" href="./style.css?entry=winner-status-pill"><link rel="stylesheet" href="./site-frame.css"><link rel="stylesheet" href="./site-menu.css?layout=top-layout-skeleton"><link rel="stylesheet" href="./bug-reports.css?layout=form-actions"><script src="./config.js"></script><script type="module" src="./listener.mjs?v=recovery-2"></script><script type="module" src="./bug-reports.mjs?v=ko-copy2"></script><link rel="icon" href="./favicon.svg"></head><body class="listener-layout">
 <header class="global-nav listener-nav">
   <div class="nav-content">
     <a id="request-home" href="./" aria-label="リクエストトップ"><span class="nav-icon-container" aria-hidden="true"><svg class="nav-logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><text x="50%" y="48%" dominant-baseline="central" text-anchor="middle" font-size="17" fill="currentColor" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">🅿︎</text></svg></span><span class="request-beta">歌まねリクエスト β版</span></a>
@@ -79,6 +79,7 @@
 <button class="request-menu-link" type="button" data-menu-page="favorites" data-login-required aria-controls="favorites" hidden>お気に入り<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9L12 3Z"/></svg></button>
 <button class="request-menu-link" type="button" data-menu-page="my-history" data-login-required aria-controls="my-history" hidden>リクエスト履歴<span id="my-history-count"></span><svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V6m0 6h6m3-5v5l3 2"/></svg></button>
 <button class="request-menu-link" type="button" id="ticket-link" data-menu-page="my-tickets" aria-controls="my-tickets" hidden>直リク券<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="goldink" x1="0" x2="1" y1="0" y2=".55"><stop stop-color="#946112"/><stop offset=".38" stop-color="#d5ae5b"/><stop offset=".56" stop-color="#996a20"/><stop offset=".8" stop-color="#bf9844"/><stop offset="1" stop-color="#9b701e"/></linearGradient></defs><g id="ticket-symbol"><path stroke-linejoin="miter" d="M2 5H13a1.7 1.7 0 0 0 3.4 0H22V19H16.4a1.7 1.7 0 0 0-3.4 0H2Z"/><path stroke="#ab7f2b" d="M14.7 6.7v1.3m0 3v2m0 3v1.3"/><path d="M9 8.8v4.9a1.5 1.5 0 1 1-1.5-1.5H9M9 8.8l2.1 1.1"/></g></svg><span id="ticket-count"></span><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="profile-recovery" class="request-menu-link" type="button" hidden></button>
 <button id="request-logout" class="request-menu-link" type="button" hidden>ログアウト<svg class="profile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4"/></svg></button>
     </div>
   </nav>
@@ -109,15 +110,19 @@
     <button id="welcome-login" class="secondary" type="button">ログイン</button>
   </div>
   <form id="entry-form" hidden>
+    <div id="reset-guide" hidden>
+      <p id="reset-instructions">一時利用を始めると、えむぴーに再設定の依頼が届きます。本人確認後に4桁のコードをお渡しします。</p>
+      <p id="reset-keep" class="note">一時利用中は自分が送った曲だけ変更できます。同じブラウザでコードを入力すると、その曲も引き継げます。</p>
+    </div>
     <div class="request-field">
       <label for="entry-name">Pocochaの名前</label>
       <input id="entry-name" name="nickname" maxlength="50" autocomplete="nickname" placeholder=" " aria-describedby="entry-name-help" required>
       <p id="entry-name-help" class="note">えむぴーが見て誰か分かる名前なら、略称やニックネームでもOKです。</p>
     </div>
     <div id="reset-field" class="request-field" hidden>
-      <label for="reset-code">再設定コード（8桁）</label>
-      <input id="reset-code" placeholder=" " type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" aria-describedby="reset-help" disabled>
-      <p id="reset-help" class="note">配信者に本人確認を依頼し、受け取ったコードを15分以内に入力してください。配信コメントには書かないでください。</p>
+      <label for="reset-code">再設定コード（4桁）</label>
+      <input id="reset-code" placeholder=" " type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" aria-describedby="reset-help" disabled>
+      <p id="reset-help" class="note">発行から15分以内に入力してください。コードは配信コメントに書かないでください。</p>
     </div>
     <div id="passcode-field" class="passcode-field" hidden>
       <div class="request-field">
@@ -125,10 +130,11 @@
         <input id="entry-passcode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="半角数字4桁">
         <p id="entry-passcode-help" class="note" hidden>パスコードなしでも始められますが、別のスマホやブラウザーでは送った曲を変更できません。ブラウザーのデータを消したときも同じです。</p>
       </div>
-      <p id="passcode-feedback" class="note" role="status" hidden></p>
     </div>
+    <p id="passcode-feedback" class="note" role="status" hidden></p>
     <p id="guest-entry-note" class="note">名前だけで始めると、別のスマホやブラウザーでは、送った曲を変更できません。ブラウザーのデータを消したときも同じです。</p>
     <button id="enter-request" class="primary" type="submit" disabled>名前だけで始める</button>
+    <button id="use-recovery-code" type="button" class="secondary" hidden>再設定コードでログイン</button>
     <div id="entry-signin" class="entry-secondary-links" hidden>
       <button id="choose-registration-mode" class="text-button" type="button">名前だけで始める</button>
       <button id="choose-passcode-login" class="text-button" type="button">ログイン</button>
@@ -158,6 +164,7 @@
   <span class="slot-overview-info"><strong id="request-winner-compact-song"></strong><span id="request-winner-compact-artist" class="slot-overview-song"></span><span id="request-winner-compact-label" class="request-winner-label">今回の配信で当選</span></span>
 </div>
 <input id="name" type="hidden"><p id="listener-greeting" class="listener-greeting"></p>
+<button id="recovery-tip" type="button" hidden></button>
 <button id="passcode-tip" type="button" hidden>
   <strong>パスコードを設定する（おすすめ）</strong>
   <span>機種変更後もリクエストを管理できます。直リク券の連携後は残高や履歴も確認できます。</span>
